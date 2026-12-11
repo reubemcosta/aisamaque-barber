@@ -209,18 +209,29 @@ else:
 "zap": zap_cliente.strip() 
 } 
 st.session_state.agenda.append(novo_item) 
-msg ​​= ( 
-f"Olá Aisamaque Filho Barber Shop ! Gostaria de confirmar meu agendamento:\n\n" 
-f" Cliente: {nome_cliente.strip()}\n" 
-f" Serviço: {servico_escolhido}\n" 
-f" Dados: {data_escolhida.strftime('%d/%m/%Y')}\n" 
-f" Horário: {horario_escolhido}" 
-) 
-if zap_cliente.strip(): 
-msg += f"\n WhatsApp: {zap_cliente.strip()}"
-link_zap = f"wa.me{urllib.parse.quote(msg)}" 
-st.success(f"Horário {horario_escolhido} reservado para {nome_cliente.strip()}!")
-st.link_button("Enviar Confirmação no WhatsApp (84) 98815-1745", link_zap, use_container_width=True)
+                novo_item = {
+                    "data": data_escolhida.isoformat(),
+                    "data_br": data_escolhida.strftime("%d/%m/%Y"),
+                    "hora": horario_escolhido,
+                    "servico": servico_escolhido,
+                    "cliente": nome_cliente.strip(),
+                    "zap": zap_cliente.strip()
+                }
+                st.session_state.agenda.append(novo_item)
+                msg = (
+                    f"Olá *Aisamaque Filho Barber Shop*! Gostaria de confirmar meu agendamento:\n\n"
+                    f"*Cliente:* {nome_cliente.strip()}\n"
+                    f"*Serviço:* {servico_escolhido}\n"
+                    f"*Data:* {data_escolhida.strftime('%d/%m/%Y')}\n"
+                    f"*Horário:* {horario_escolhido}"
+                )
+                if zap_cliente.strip():
+                    msg += f"\n*WhatsApp:* {zap_cliente.strip()}"
+
+                link_zap = f"https://wa.me{urllib.parse.quote(msg)}"
+                st.success(f"Horário {horario_escolhido} reservado para {nome_cliente.strip()}!")
+                st.link_button("Enviar Confirmação no WhatsApp (84) 98815-1745", link_zap, use_container_width=True)
+
 
 Agora está **100% dentro do bloco único** — basta clicar no ícone de copiar no canto superior direito da caixa acima e colar no `streamlit_app.py` no GitHub!
 
