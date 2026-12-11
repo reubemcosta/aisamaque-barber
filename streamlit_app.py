@@ -2,12 +2,7 @@ import streamlit as st
 from datetime import date, datetime, time, timedelta
 import urllib.parse
 
-st.set_page_config(
-    page_title="Aisamaque Filho | Barber Shop",
-    page_icon="✂️",
-    layout="centered",
-    initial_sidebar_state="collapsed"
-)
+st.set_page_config(page_title="Aisamaque Filho | Barber Shop", page_icon="✂️", layout="centered", initial_sidebar_state="collapsed")
 
 st.markdown("""
 <style>
@@ -19,10 +14,7 @@ st.markdown("""
   .social-btn { flex: 1; text-align: center; padding: 10px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 0.85rem; background: #171717; border: 1px solid #2a2a2a; }
   .insta-btn { border-color: #9d174d; color: #f9a8d4 !important; }
   .zap-btn { border-color: #15803d; color: #86efac !important; }
-  div.stButton > button {
-      width: 100%; background: linear-gradient(135deg, #c89b3c, #e0b85c);
-      color: #0d0d0d; font-weight: 800; border: none; border-radius: 10px; padding: 0.65rem 1rem;
-  }
+  div.stButton > button { width: 100%; background: linear-gradient(135deg, #c89b3c, #e0b85c); color: #0d0d0d; font-weight: 800; border: none; border-radius: 10px; padding: 0.65rem 1rem; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -51,11 +43,7 @@ if "agenda" not in st.session_state:
 cfg = st.session_state.cfg
 
 def dia_fechado(dt: date) -> bool:
-    if dt.isoformat() in cfg["datas_off"]:
-        return True
-    if dt.weekday() in cfg["dias_semana_off"]:
-        return True
-    return False
+    return (dt.isoformat() in cfg["datas_off"]) or (dt.weekday() in cfg["dias_semana_off"])
 
 st.markdown("""
 <div class="brand-box">
@@ -89,7 +77,6 @@ st.markdown("""
   <a class="social-btn zap-btn" href="https://wa.me" target="_blank">WhatsApp (84) 98815-1745</a>
 </div>
 """, unsafe_allow_html=True)
-
 modo_admin = st.query_params.get("admin") == "1"
 
 if modo_admin:
@@ -97,16 +84,9 @@ if modo_admin:
     senha = st.text_input("Senha de acesso:", type="password")
     if senha == "af2026":
         st.success("Painel liberado!")
-
         st.markdown("### Dias que NÃO vai trabalhar (Folgas / Fechado)")
         dias_semana = list(("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"))
-        selecionados_sem = st.multiselect(
-            "Dias fixos fechados na semana:",
-            options=list(range(7)),
-            default=cfg["dias_semana_off"],
-            format_func=lambda x: dias_semana[x]
-        )
-        cfg["dias_semana_off"] = selecionados_sem
+        cfg["dias_semana_off"] = st.multiselect("Dias fixos fechados na semana:", options=list(range(7)), default=cfg["dias_semana_off"], format_func=lambda x: dias_semana[x])
 
         col_f1, col_f2 = st.columns(list((2, 1)))
         with col_f1:
@@ -158,7 +138,7 @@ if modo_admin:
             st.info("Nenhum agendamento registrado ainda.")
         else:
             for item in st.session_state.agenda:
-                st.write(f"**{item['data_br']} às {item['hora']}** — {item['cliente']} | {item['servico']} ({item['zap']})")
+                st.write(f"**{item['data_br']} às {item['hora']}** — {item['cliente']} | {item['servico']} ({item['telefone']})")
         st.divider()
     elif senha:
         st.error("Senha incorreta.")
@@ -191,50 +171,25 @@ else:
         st.warning("Todos os horários desta data já foram preenchidos. Escolha outro dia.")
     else:
         horario_escolhido = st.selectbox("Horários disponíveis:", horarios_livres)
-
         st.subheader("3. Seus Dados e Confirmação")
         nome_cliente = st.text_input("Seu Nome Completo:", placeholder="Ex: João Silva")
-        zap_cliente = st.text_input("Seu WhatsApp (com DDD):", placeholder="Ex: 84 99999-9999")
+        tel_cliente = st.text_input("Seu WhatsApp (com DDD):", placeholder="Ex: 84 99999-9999")
 
         if st.button("Confirmar Agendamento"):
             if not nome_cliente.strip():
                 st.warning("Por favor, digite seu nome para confirmar.")
             else:
-                novo_item = {
+                st.session_state.agenda.append({
                     "data": data_escolhida.isoformat(),
                     "data_br": data_escolhida.strftime("%d/%m/%Y"),
                     "hora": horario_escolhido,
                     "servico": servico_escolhido,
                     "cliente": nome_cliente.strip(),
-"zap": zap_cliente.strip() 
-} 
-st.session_state.agenda.append(novo_item) 
-                novo_item = {
-                    "data": data_escolhida.isoformat(),
-                    "data_br": data_escolhida.strftime("%d/%m/%Y"),
-                    "hora": horario_escolhido,
-                    "servico": servico_escolhido,
-                    "cliente": nome_cliente.strip(),
-                    "zap": zap_cliente.strip()
-                }
-                st.session_state.agenda.append(novo_item)
-                msg = (
-                    f"Olá *Aisamaque Filho Barber Shop*! Gostaria de confirmar meu agendamento:\n\n"
-                    f"*Cliente:* {nome_cliente.strip()}\n"
-                    f"*Serviço:* {servico_escolhido}\n"
-                    f"*Data:* {data_escolhida.strftime('%d/%m/%Y')}\n"
-                    f"*Horário:* {horario_escolhido}"
-                )
-                if zap_cliente.strip():
-                    msg += f"\n*WhatsApp:* {zap_cliente.strip()}"
-
+                    "telefone": tel_cliente.strip()
+                })
+                msg = f"Olá *Aisamaque Filho Barber Shop*! Gostaria de confirmar meu agendamento:\n\n*Cliente:* {nome_cliente.strip()}\n*Serviço:* {servico_escolhido}\n*Data:* {data_escolhida.strftime('%d/%m/%Y')}\n*Horário:* {horario_escolhido}"
+                if tel_cliente.strip():
+                    msg += f"\n*WhatsApp:* {tel_cliente.strip()}"
                 link_zap = f"https://wa.me{urllib.parse.quote(msg)}"
                 st.success(f"Horário {horario_escolhido} reservado para {nome_cliente.strip()}!")
                 st.link_button("Enviar Confirmação no WhatsApp (84) 98815-1745", link_zap, use_container_width=True)
-
-
-Agora está **100% dentro do bloco único** — basta clicar no ícone de copiar no canto superior direito da caixa acima e colar no `streamlit_app.py` no GitHub!
-
-<FollowUp>
-Assim que você colar esse código completo no GitHub e o Streamlit recarregar, me avise se ficou tudo funcionando certinho e me passe os **valores reais dos cortes** quando ele enviar!
-</FollowUp>
