@@ -154,7 +154,7 @@ if modo_admin:
                     tel_limpo = limpar_telefone(item.get("telefone", ""))
                     if tel_limpo:
                         resp_txt = f"Olá {item['cliente']}! Aqui é da *Aisamaque Filho Barber Shop*. Seu horário dia *{item['data_br']} às {item['hora']}* ({item['nome_corte']}) está *CONFIRMADO*! Te aguardo."
-                        url_resp = "https://whatsapp.com" + tel_limpo + "&text=" + urllib.parse.quote(resp_txt)
+                        url_resp = "https://wa.me" + tel_limpo + "?text=" + urllib.parse.quote(resp_txt)
                         b1.link_button("Confirmar Zap", url_resp, use_container_width=True)
                     elif b1.button("Confirmar", key=f"cf_{idx_real}"):
                         dados["agenda"][idx_real]["status"] = "Confirmado"
@@ -247,7 +247,7 @@ else:
         st.markdown('<div class="banner-closed"><strong>BARBEARIA FECHADA HOJE</strong><br>Hoje não há atendimento. Escolha outra data disponível abaixo.</div>', unsafe_allow_html=True)
     else:
         st.markdown(f'<div class="banner-open">ATENDIMENTO NORMAL HOJE ({dados["inicio"]} às {dados["fim"]})<br>Agende seu horário abaixo</div>', unsafe_allow_html=True)
-    st.markdown('<div class="social-links"><a class="social-btn insta-btn" href="https://instagram.com" target="_blank">@aisamaque.filho_barber</a><a class="social-btn zap-btn" href="https://whatsapp.com" target="_blank">WhatsApp (84) 98815-1745</a></div>', unsafe_allow_html=True)
+    st.markdown('<div class="social-links"><a class="social-btn insta-btn" href="https://instagram.com" target="_blank">@aisamaque.filho_barber</a><a class="social-btn zap-btn" href="https://wa.me" target="_blank">WhatsApp (84) 98815-1745</a></div>', unsafe_allow_html=True)
 
     st.subheader("1. Escolha o Serviço / Corte")
     servico_escolhido = st.selectbox("Serviço desejado:", list((f"{s['nome']} — {s['preco']}" for s in dados["servicos"])))
@@ -289,7 +289,6 @@ else:
                         msg = f"Olá *Aisamaque Filho Barber Shop*! Gostaria de confirmar meu agendamento:\n\n*Cliente:* {nome_cliente.strip()}\n*Serviço:* {servico_escolhido}\n*Data:* {data_escolhida.strftime('%d/%m/%Y')}\n*Horário:* {horario_escolhido}"
                         if tel_cliente.strip():
                             msg += f"\n*WhatsApp:* {tel_cliente.strip()}"
-                        base_zap = "https://whatsapp.com"
-                        link_zap = base_zap + urllib.parse.quote(msg)
+                        link_zap = "https://wa.me" + urllib.parse.quote(msg)
                         st.success(f"Horário {horario_escolhido} reservado!")
                         st.link_button("Confirmar no WhatsApp (84) 98815-1745", link_zap, use_container_width=True)
