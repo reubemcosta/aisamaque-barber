@@ -41,10 +41,7 @@ def salvar_dados(dados):
     with open(ARQUIVO_DADOS, "w", encoding="utf-8") as f:
         json.dump(dados, f, ensure_ascii=False, indent=2)
 
-if "dados" not in st.session_state:
-    st.session_state.dados = carregar_dados()
-
-dados = st.session_state.dados
+dados = carregar_dados()
 
 def str_para_time(hhmm: str) -> time:
     p = hhmm.split(":")
@@ -60,35 +57,31 @@ def extrair_valor(texto_preco: str) -> float:
 def formatar_reais(valor: float) -> str:
     return f"R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
+def limpar_telefone(tel: str) -> str:
+    nums = re.sub(r"\D", "", str(tel))
+    if len(nums) in (10, 11):
+        return "55" + nums
+    return nums
+
 def dia_fechado(dt: date) -> bool:
     return (dt.isoformat() in dados["datas_off"]) or (dt.weekday() in dados["dias_semana_off"])
-
 st.markdown("""
 <style>
   .stApp { background-color: #f4f4f5; color: #111827; }
-  .brand-box {
-      background-color: #0b0b0b;
-      border-radius: 16px;
-      text-align: center;
-      padding: 20px 12px 22px;
-      margin-bottom: 16px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.18);
-      border: 1px solid #262626;
-  }
+  .brand-box { background-color: #0b0b0b; border-radius: 16px; text-align: center; padding: 20px 12px 22px; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); border: 1px solid #262626; }
   .banner-open { background: #ecfdf5; border: 1px solid #10b981; color: #065f46; padding: 14px; border-radius: 12px; text-align: center; font-weight: 600; margin-bottom: 16px; }
   .banner-closed { background: #fef2f2; border: 1px solid #ef4444; color: #991b1b; padding: 14px; border-radius: 12px; text-align: center; font-weight: 600; margin-bottom: 16px; }
   .social-links { display: flex; gap: 10px; justify-content: center; margin-bottom: 18px; }
   .social-btn { flex: 1; text-align: center; padding: 11px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 0.85rem; background: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
   .insta-btn { border: 1px solid #db2777; color: #be185d !important; }
   .zap-btn { border: 1px solid #16a34a; color: #15803d !important; }
-  .metric-card { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
-  .metric-title { font-size: 0.8rem; color: #52525b; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
-  .metric-val { font-size: 1.45rem; font-weight: 800; color: #b45309; margin-top: 4px; }
+  .metric-card { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 12px; text-align: center; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+  .metric-title { font-size: 0.75rem; color: #52525b; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; }
+  .metric-val { font-size: 1.35rem; font-weight: 800; color: #111827; margin-top: 4px; }
+  .metric-gold { color: #b45309; }
+  .agenda-card { background: #ffffff; border-left: 5px solid #c89b3c; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
   div.stButton > button { width: 100%; background: linear-gradient(135deg, #111111, #27272a); color: #ffffff; font-weight: 800; border: 1px solid #c89b3c; border-radius: 10px; padding: 0.65rem 1rem; }
 </style>
-""", unsafe_allow_html=True)
-
-st.markdown("""
 <div class="brand-box">
   <svg width="290" height="115" viewBox="0 0 360 140">
     <text x="134" y="54" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#ffffff">A</text>
@@ -131,10 +124,77 @@ if modo_admin:
             st.session_state.logado = False
             st.rerun()
 
-        tab_precos, tab_fin, tab_agenda, tab_folgas = st.tabs(["Cortes / Valores", "Faturamento", "Agenda", "Folgas / Horários"])
+        tab_agenda, tab_fin, tab_precos, tab_folgas = st.tabs(["Agenda Limpa", "Faturamento", "Cortes / Valores", "Folgas / Horários"])
+
+        with tab_agenda:
+            ativos = list((a for a in dados["agenda"] if a.get("status") != "Cancelado"))
+            qtd_hoje = len(list((a for a in ativos if a["data"] == hoje.isoformat())))
+            qtd_pendentes = len(list((a for a in ativos if a.get("status") == "Agendado")))
+            qtd_confirmados = len(list((a for a in ativos if a.get("status") in ("Confirmado", "Pago"))))
+            k1, k2, k3 = st.columns(3)
+            k1.markdown(f'<div class="metric-card"><div class="metric-title">Clientes Hoje</div><div class="metric-val">{qtd_hoje}</div></div>', unsafe_allow_html=True)
+            k2.markdown(f'<div class="metric-card"><div class="metric-title">A Confirmar</div><div class="metric-val metric-gold">{qtd_pendentes}</div></div>', unsafe_allow_html=True)
+            k3.markdown(f'<div class="metric-card"><div class="metric-title">Confirmados</div><div class="metric-val">{qtd_confirmados}</div></div>', unsafe_allow_html=True)
+
+            filtro_dia = st.date_input("Filtrar agenda por data:", value=hoje, format="DD/MM/YYYY", key="filtro_ag")
+            ver_todos = st.checkbox("Mostrar todos os dias futuros", value=True)
+            lista_filtrada = sorted(list((enumerate(dados["agenda"]))), key=lambda x: (x[1]["data"], x[1]["hora"]))
+            if not ver_todos:
+                lista_filtrada = list(((idx, it) for idx, it in lista_filtrada if it["data"] == filtro_dia.isoformat()))
+
+            if not lista_filtrada:
+                st.info("Nenhum cliente agendado para este filtro.")
+            else:
+                for idx_real, item in lista_filtrada:
+                    st_atual = item.get("status", "Agendado")
+                    if st_atual == "Cancelado":
+                        continue
+                    st.markdown(f'<div class="agenda-card"><strong>{item["data_br"]} às {item["hora"]}</strong> — {item["cliente"]}<br><span style="color:#52525b;">{item["servico"]} • Tel: {item["telefone"] or "Não informado"}</span><br><span style="font-size:0.8rem; font-weight:700; color:#b45309;">Status: {st_atual}</span></div>', unsafe_allow_html=True)
+                    b1, b2, b3 = st.columns(3)
+                    tel_limpo = limpar_telefone(item.get("telefone", ""))
+                    if tel_limpo:
+                        resp_txt = f"Olá {item['cliente']}! Aqui é da *Aisamaque Filho Barber Shop*. Seu horário dia *{item['data_br']} às {item['hora']}* ({item['nome_corte']}) está *CONFIRMADO*! Te aguardo."
+                        url_resp = f"https://whatsapp.com{tel_limpo}&text={urllib.parse.quote(resp_txt)}"
+                        b1.link_button("Confirmar no Zap", url_resp, use_container_width=True)
+                    elif b1.button("Confirmar", key=f"cf_{idx_real}"):
+                        dados["agenda"][idx_real]["status"] = "Confirmado"
+                        salvar_dados(dados)
+                        st.rerun()
+                    if b2.button("Marcar Pago", key=f"pg_{idx_real}"):
+                        dados["agenda"][idx_real]["status"] = "Pago"
+                        salvar_dados(dados)
+                        st.rerun()
+                    if b3.button("Liberar Vaga", key=f"cn_{idx_real}"):
+                        dados["agenda"][idx_real]["status"] = "Cancelado"
+                        salvar_dados(dados)
+                        st.rerun()
+        with tab_fin:
+            inicio_semana = hoje - timedelta(days=hoje.weekday())
+            ganho_dia = sum(float(i.get("valor_num", 0.0)) for i in dados["agenda"] if i.get("status") != "Cancelado" and date.fromisoformat(i["data"]) == hoje)
+            ganho_semana = sum(float(i.get("valor_num", 0.0)) for i in dados["agenda"] if i.get("status") != "Cancelado" and inicio_semana <= date.fromisoformat(i["data"]) <= hoje)
+            ganho_mes = sum(float(i.get("valor_num", 0.0)) for i in dados["agenda"] if i.get("status") != "Cancelado" and date.fromisoformat(i["data"]).year == hoje.year and date.fromisoformat(i["data"]).month == hoje.month)
+            m1, m2, m3 = st.columns(3)
+            m1.markdown(f'<div class="metric-card"><div class="metric-title">Hoje</div><div class="metric-val metric-gold">{formatar_reais(ganho_dia)}</div></div>', unsafe_allow_html=True)
+            m2.markdown(f'<div class="metric-card"><div class="metric-title">Na Semana</div><div class="metric-val metric-gold">{formatar_reais(ganho_semana)}</div></div>', unsafe_allow_html=True)
+            m3.markdown(f'<div class="metric-card"><div class="metric-title">No Mês</div><div class="metric-val metric-gold">{formatar_reais(ganho_mes)}</div></div>', unsafe_allow_html=True)
+
+            ranking = {}
+            for it in dados["agenda"]:
+                if it.get("status") != "Cancelado" and date.fromisoformat(it["data"]).year == hoje.year and date.fromisoformat(it["data"]).month == hoje.month:
+                    ns = it.get("nome_corte", it["servico"])
+                    ranking[ns] = {"qtd": ranking.get(ns, {"qtd": 0, "total": 0.0})["qtd"] + 1, "total": ranking.get(ns, {"qtd": 0, "total": 0.0})["total"] + float(it.get("valor_num", 0.0))}
+            st.markdown("#### Serviços Que Mais Geraram Ganho no Mês")
+            for pos, (sn, inf) in enumerate(sorted(ranking.items(), key=lambda x: x[1]["total"], reverse=True), start=1):
+                st.write(f"**{pos}º {sn}** — {inf['qtd']} corte(s) • Total: **{formatar_reais(inf['total'])}**")
+
+            av_srv = st.selectbox("Registrar atendimento de balcão:", list((f"{s['nome']} — {s['preco']}" for s in dados["servicos"])), key="av_srv")
+            if st.button("+ Somar Ganho Agora"):
+                pa = av_srv.split(" — ")
+                dados["agenda"].append({"data": hoje.isoformat(), "data_br": hoje.strftime("%d/%m/%Y"), "hora": datetime.now().strftime("%H:%M"), "servico": av_srv, "nome_corte": pa[0], "valor_num": extrair_valor(pa[1] if len(pa) > 1 else "0"), "cliente": "Cliente Balcão", "telefone": "", "status": "Pago"})
+                salvar_dados(dados)
+                st.rerun()
 
         with tab_precos:
-            st.markdown("#### Tabela de Preços (Atualiza no Espaço do Cliente)")
             for idx, srv in enumerate(dados["servicos"]):
                 cs1, cs2, cs3 = st.columns(list((3, 2, 1)))
                 srv["nome"] = cs1.text_input("Corte", value=srv["nome"], key=f"sn_{idx}", label_visibility="collapsed")
@@ -143,12 +203,9 @@ if modo_admin:
                     dados["servicos"].pop(idx)
                     salvar_dados(dados)
                     st.rerun()
-
             if st.button("Salvar Novos Valores"):
                 salvar_dados(dados)
                 st.success("Valores atualizados para todos os clientes!")
-
-            st.divider()
             novo_c = st.text_input("Novo corte / serviço:", placeholder="Ex: Degradê + Pigmentação")
             novo_p = st.text_input("Valor:", placeholder="Ex: R$ 45,00")
             if st.button("+ Adicionar Serviço"):
@@ -157,120 +214,32 @@ if modo_admin:
                     salvar_dados(dados)
                     st.rerun()
 
-        with tab_fin:
-            st.markdown("#### Ganhos Detalhados")
-            inicio_semana = hoje - timedelta(days=hoje.weekday())
-            ganho_dia = 0.0
-            ganho_semana = 0.0
-            ganho_mes = 0.0
-            ranking = {}
-
-            for item in dados["agenda"]:
-                if item.get("status") == "Cancelado":
-                    continue
-                dt_item = date.fromisoformat(item["data"])
-                val = float(item.get("valor_num", 0.0))
-                nome_srv = item.get("nome_corte", item["servico"])
-
-                if dt_item == hoje:
-                    ganho_dia += val
-                if inicio_semana <= dt_item <= hoje:
-                    ganho_semana += val
-                if dt_item.year == hoje.year and dt_item.month == hoje.month:
-                    ganho_mes += val
-                    if nome_srv not in ranking:
-                        ranking[nome_srv] = {"qtd": 0, "total": 0.0}
-                    ranking[nome_srv]["qtd"] += 1
-                    ranking[nome_srv]["total"] += val
-
-            m1, m2, m3 = st.columns(3)
-            m1.markdown(f'<div class="metric-card"><div class="metric-title">Hoje</div><div class="metric-val">{formatar_reais(ganho_dia)}</div></div>', unsafe_allow_html=True)
-            m2.markdown(f'<div class="metric-card"><div class="metric-title">Na Semana</div><div class="metric-val">{formatar_reais(ganho_semana)}</div></div>', unsafe_allow_html=True)
-            m3.markdown(f'<div class="metric-card"><div class="metric-title">No Mês</div><div class="metric-val">{formatar_reais(ganho_mes)}</div></div>', unsafe_allow_html=True)
-
-            st.markdown("#### Serviços Que Mais Geraram Ganho no Mês")
-            if not ranking:
-                st.info("Nenhum ganho registrado neste mês ainda.")
-            else:
-                ordenado = sorted(ranking.items(), key=lambda x: x[1]["total"], reverse=True)
-                for pos, (srv_nome, inf) in enumerate(ordenado, start=1):
-                    st.write(f"**{pos}º {srv_nome}** — {inf['qtd']} corte(s) • Total: **{formatar_reais(inf['total'])}**")
-
-            st.markdown("#### Registrar Atendimento de Balcão")
-            av_srv = st.selectbox("Corte realizado:", list((f"{s['nome']} — {s['preco']}" for s in dados["servicos"])), key="av_srv")
-            if st.button("+ Somar Ganho Agora"):
-                partes_av = av_srv.split(" — ")
-                dados["agenda"].append({
-                    "data": hoje.isoformat(),
-                    "data_br": hoje.strftime("%d/%m/%Y"),
-                    "hora": datetime.now().strftime("%H:%M"),
-                    "servico": av_srv,
-                    "nome_corte": partes_av[0],
-                    "valor_num": extrair_valor(partes_av[1] if len(partes_av) > 1 else "0"),
-                    "cliente": "Cliente Balcão",
-                    "telefone": "",
-                    "status": "Pago"
-                })
-                salvar_dados(dados)
-                st.rerun()
-
-        with tab_agenda:
-            st.markdown("#### Agendamentos dos Clientes")
-            if not dados["agenda"]:
-                st.info("Nenhum agendamento registrado ainda.")
-            else:
-                for i, item in enumerate(dados["agenda"]):
-                    st.write(f"**{item['data_br']} às {item['hora']}** — {item['cliente']} | {item['servico']} ({item['telefone']}) • **{item.get('status', 'Agendado')}**")
-                    ca1, ca2 = st.columns(2)
-                    if ca1.button("Concluído / Pago", key=f"pg_{i}"):
-                        item["status"] = "Pago"
-                        salvar_dados(dados)
-                        st.rerun()
-                    if ca2.button("Cancelar Horário", key=f"cn_{i}"):
-                        item["status"] = "Cancelado"
-                        salvar_dados(dados)
-                        st.rerun()
-
         with tab_folgas:
             dias_semana = list(("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"))
             novos_dias = st.multiselect("Dias fixos fechados na semana:", options=list(range(7)), default=dados["dias_semana_off"], format_func=lambda x: dias_semana[x])
             if novos_dias != dados["dias_semana_off"]:
                 dados["dias_semana_off"] = novos_dias
                 salvar_dados(dados)
-
-            col_f1, col_f2 = st.columns(list((2, 1)))
-            with col_f1:
-                nova_folga = st.date_input("Bloquear data específica:", value=hoje, format="DD/MM/YYYY", key="folga_dt")
-            with col_f2:
-                st.write("")
-                st.write("")
-                if st.button("Bloquear Data"):
-                    if nova_folga.isoformat() not in dados["datas_off"]:
-                        dados["datas_off"].append(nova_folga.isoformat())
-                        salvar_dados(dados)
-                        st.rerun()
+            nova_folga = st.date_input("Bloquear data específica:", value=hoje, format="DD/MM/YYYY", key="folga_dt")
+            if st.button("Bloquear Data") and nova_folga.isoformat() not in dados["datas_off"]:
+                dados["datas_off"].append(nova_folga.isoformat())
+                salvar_dados(dados)
+                st.rerun()
             if dados["datas_off"]:
                 st.write("Datas bloqueadas:", ", ".join(list((date.fromisoformat(d).strftime("%d/%m/%Y") for d in dados["datas_off"]))))
                 if st.button("Limpar Datas"):
                     dados["datas_off"] = list()
                     salvar_dados(dados)
                     st.rerun()
-
             c1, c2 = st.columns(2)
-            with c1:
-                t_ini = st.time_input("Abertura:", value=str_para_time(dados["inicio"]))
-                t_aini = st.time_input("Início Almoço:", value=str_para_time(dados["almoco_ini"]))
-            with c2:
-                t_fim = st.time_input("Fechamento:", value=str_para_time(dados["fim"]))
-                t_afim = st.time_input("Fim Almoço:", value=str_para_time(dados["almoco_fim"]))
+            t_ini = c1.time_input("Abertura:", value=str_para_time(dados["inicio"]))
+            t_aini = c1.time_input("Início Almoço:", value=str_para_time(dados["almoco_ini"]))
+            t_fim = c2.time_input("Fechamento:", value=str_para_time(dados["fim"]))
+            t_afim = c2.time_input("Fim Almoço:", value=str_para_time(dados["almoco_fim"]))
             opcoes_int = list((30, 40, 45, 60))
             t_passo = st.selectbox("Tempo por corte (min):", opcoes_int, index=opcoes_int.index(dados["intervalo"]))
             if st.button("Salvar Horários"):
-                dados["inicio"] = t_ini.strftime("%H:%M")
-                dados["fim"] = t_fim.strftime("%H:%M")
-                dados["almoco_ini"] = t_aini.strftime("%H:%M")
-                dados["almoco_fim"] = t_afim.strftime("%H:%M")
-                dados["intervalo"] = t_passo
+                dados["inicio"], dados["fim"], dados["almoco_ini"], dados["almoco_fim"], dados["intervalo"] = t_ini.strftime("%H:%M"), t_fim.strftime("%H:%M"), t_aini.strftime("%H:%M"), t_afim.strftime("%H:%M"), t_passo
                 salvar_dados(dados)
                 st.success("Horários salvos!")
 else:
@@ -278,18 +247,10 @@ else:
         st.markdown('<div class="banner-closed"><strong>BARBEARIA FECHADA HOJE</strong><br>Hoje não há atendimento. Escolha outra data disponível abaixo.</div>', unsafe_allow_html=True)
     else:
         st.markdown(f'<div class="banner-open">ATENDIMENTO NORMAL HOJE ({dados["inicio"]} às {dados["fim"]})<br>Agende seu horário abaixo</div>', unsafe_allow_html=True)
-
-    st.markdown("""
-    <div class="social-links">
-      <a class="social-btn insta-btn" href="https://instagram.com" target="_blank">@aisamaque.filho_barber</a>
-      <a class="social-btn zap-btn" href="https://wa.me" target="_blank">WhatsApp (84) 98815-1745</a>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown('<div class="social-links"><a class="social-btn insta-btn" href="https://instagram.com" target="_blank">@aisamaque.filho_barber</a><a class="social-btn zap-btn" href="https://whatsapp.com" target="_blank">WhatsApp (84) 98815-1745</a></div>', unsafe_allow_html=True)
 
     st.subheader("1. Escolha o Serviço / Corte")
-    opcoes_servicos = list((f"{s['nome']} — {s['preco']}" for s in dados["servicos"]))
-    servico_escolhido = st.selectbox("Serviço desejado:", opcoes_servicos)
-
+    servico_escolhido = st.selectbox("Serviço desejado:", list((f"{s['nome']} — {s['preco']}" for s in dados["servicos"])))
     st.subheader("2. Escolha o Dia e Horário")
     data_escolhida = st.date_input("Data do atendimento:", value=hoje, min_value=hoje, format="DD/MM/YYYY")
 
@@ -302,12 +263,9 @@ else:
         alm_ini = datetime.combine(data_escolhida, str_para_time(dados["almoco_ini"]))
         alm_fim = datetime.combine(data_escolhida, str_para_time(dados["almoco_fim"]))
         ocupados = list((a["hora"] for a in dados["agenda"] if a["data"] == data_escolhida.isoformat() and a.get("status") != "Cancelado"))
-
         while atual < fim_dt:
-            if not (alm_ini <= atual < alm_fim):
-                h_str = atual.strftime("%H:%M")
-                if h_str not in ocupados:
-                    horarios_livres.append(h_str)
+            if not (alm_ini <= atual < alm_fim) and atual.strftime("%H:%M") not in ocupados:
+                horarios_livres.append(atual.strftime("%H:%M"))
             atual += timedelta(minutes=dados["intervalo"])
 
         if not horarios_livres:
@@ -317,29 +275,24 @@ else:
             st.subheader("3. Seus Dados e Confirmação")
             nome_cliente = st.text_input("Seu Nome Completo:", placeholder="Ex: João Silva")
             tel_cliente = st.text_input("Seu WhatsApp (com DDD):", placeholder="Ex: 84 99999-9999")
-
             if st.button("Confirmar Agendamento"):
                 if not nome_cliente.strip():
                     st.warning("Por favor, digite seu nome para confirmar.")
                 else:
-                    partes_srv = servico_escolhido.split(" — ")
-                    nome_corte_limpo = partes_srv[0]
-                    preco_corte_txt = partes_srv[1] if len(partes_srv) > 1 else "0"
-                    dados["agenda"].append({
-                        "data": data_escolhida.isoformat(),
-                        "data_br": data_escolhida.strftime("%d/%m/%Y"),
-                        "hora": horario_escolhido,
-                        "servico": servico_escolhido,
-                        "nome_corte": nome_corte_limpo,
-                        "valor_num": extrair_valor(preco_corte_txt),
-                        "cliente": nome_cliente.strip(),
-                        "telefone": tel_cliente.strip(),
-                        "status": "Agendado"
-                    })
-                    salvar_dados(dados)
-                    msg = f"Olá *Aisamaque Filho Barber Shop*! Gostaria de confirmar meu agendamento:\n\n*Cliente:* {nome_cliente.strip()}\n*Serviço:* {servico_escolhido}\n*Data:* {data_escolhida.strftime('%d/%m/%Y')}\n*Horário:* {horario_escolhido}"
-                    if tel_cliente.strip():
-                        msg += f"\n*WhatsApp:* {tel_cliente.strip()}"
-                    link_zap = f"https://wa.me{urllib.parse.quote(msg)}"
-                    st.success(f"Horário {horario_escolhido} reservado para {nome_cliente.strip()}!")
-                    st.link_button("Enviar Confirmação no WhatsApp (84) 98815-1745", link_zap, use_container_width=True)
+                    dados_atuais = carregar_dados()
+                    if any(a["data"] == data_escolhida.isoformat() and a["hora"] == horario_escolhido and a.get("status") != "Cancelado" for a in dados_atuais["agenda"]):
+                        st.error("Esse horário acabou de ser reservado! Escolha outro acima.")
+                    else:
+                        ps = servico_escolhido.split(" — ")
+                        dados_atuais["agenda"].append({"data": data_escolhida.isoformat(), "data_br": data_escolhida.strftime("%d/%m/%Y"), "hora": horario_escolhido, "servico": servico_escolhido, "nome_corte": ps[0], "valor_num": extrair_valor(ps[1] if len(ps) > 1 else "0"), "cliente": nome_cliente.strip(), "telefone": tel_cliente.strip(), "status": "Agendado"})
+                        salvar_dados(dados_atuais)
+                        msg = f"Olá *Aisamaque Filho Barber Shop*! Gostaria de confirmar meu agendamento:\n\n*Cliente:* {nome_cliente.strip()}\n*Serviço:* {servico_escolhido}\n*Data:* {data_escolhida.strftime('%d/%m/%Y')}\n*Horário:* {horario_escolhido}"
+                        if tel_cliente.strip():
+                            msg += f"\n*WhatsApp:* {tel_cliente.strip()}"
+                        link_zap = f"https://whatsapp.com{urllib.parse.quote(msg)}"
+                        st.success(f"Horário {horario_escolhido} reservado! Clique abaixo para enviar no WhatsApp do barbeiro:")
+                        st.link_button(
+                            "Enviar Agora para o WhatsApp (84) 98815-1745",
+                            link_zap,
+                            use_container_width=True
+                        )
