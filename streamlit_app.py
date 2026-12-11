@@ -33,20 +33,20 @@ if "cfg" not in st.session_state:
         "almoco_ini": time(12, 0),
         "almoco_fim": time(13, 30),
         "intervalo": 40,
-        "dias_semana_off":,
-        "datas_off": [],
-        "servicos": [
+        "dias_semana_off": list((6,)),
+        "datas_off": list(),
+        "servicos": list((
             {"nome": "Corte Degradê (Fade)", "preco": "A definir"},
             {"nome": "Corte Degradê Navalhado", "preco": "A definir"},
             {"nome": "Corte Social / Tesoura", "preco": "A definir"},
             {"nome": "Barba Completa", "preco": "A definir"},
             {"nome": "Combo Corte + Barba", "preco": "A definir"},
             {"nome": "Sobrancelha na Navalha", "preco": "A definir"},
-        ]
+        ))
     }
 
 if "agenda" not in st.session_state:
-    st.session_state.agenda = []
+    st.session_state.agenda = list()
 
 cfg = st.session_state.cfg
 
@@ -90,7 +90,6 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# Verifica se a URL tem ?admin=1 para exibir a área restrita do barbeiro
 modo_admin = st.query_params.get("admin") == "1"
 
 if modo_admin:
@@ -100,7 +99,7 @@ if modo_admin:
         st.success("Painel liberado!")
 
         st.markdown("### Dias que NÃO vai trabalhar (Folgas / Fechado)")
-        dias_semana = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
+        dias_semana = list(("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"))
         selecionados_sem = st.multiselect(
             "Dias fixos fechados na semana:",
             options=list(range(7)),
@@ -109,7 +108,7 @@ if modo_admin:
         )
         cfg["dias_semana_off"] = selecionados_sem
 
-        col_f1, col_f2 = st.columns([2, 1])
+        col_f1, col_f2 = st.columns(list((2, 1)))
         with col_f1:
             nova_folga = st.date_input("Bloquear data específica:", value=hoje, format="DD/MM/YYYY", key="folga_dt")
         with col_f2:
@@ -121,9 +120,9 @@ if modo_admin:
                     st.rerun()
 
         if cfg["datas_off"]:
-            st.write("Datas bloqueadas:", ", ".join([date.fromisoformat(d).strftime("%d/%m/%Y") for d in cfg["datas_off"]]))
+            st.write("Datas bloqueadas:", ", ".join(list((date.fromisoformat(d).strftime("%d/%m/%Y") for d in cfg["datas_off"]))))
             if st.button("Limpar Datas Específicas"):
-                cfg["datas_off"] = []
+                cfg["datas_off"] = list()
                 st.rerun()
 
         st.markdown("### Horários de Atendimento")
@@ -135,12 +134,12 @@ if modo_admin:
             cfg["fim"] = st.time_input("Fechamento:", value=cfg["fim"])
             cfg["almoco_fim"] = st.time_input("Fim Almoço:", value=cfg["almoco_fim"])
 
-        opcoes_int = [30, 40, 45, 60]
+        opcoes_int = list((30, 40, 45, 60))
         cfg["intervalo"] = st.selectbox("Tempo por corte (minutos):", opcoes_int, index=opcoes_int.index(cfg["intervalo"]))
 
         st.markdown("### Tabela de Cortes e Valores")
         for idx, srv in enumerate(cfg["servicos"]):
-            cs1, cs2, cs3 = st.columns([3, 2, 1])
+            cs1, cs2, cs3 = st.columns(list((3, 2, 1)))
             srv["nome"] = cs1.text_input("Corte", value=srv["nome"], key=f"sn_{idx}", label_visibility="collapsed")
             srv["preco"] = cs2.text_input("Valor", value=srv["preco"], key=f"sp_{idx}", label_visibility="collapsed")
             if cs3.button("X", key=f"del_{idx}"):
@@ -164,9 +163,8 @@ if modo_admin:
     elif senha:
         st.error("Senha incorreta.")
 
-# ================= PORTAL DO CLIENTE =================
 st.subheader("1. Escolha o Serviço / Corte")
-opcoes_servicos = [f"{s['nome']} — {s['preco']}" for s in cfg["servicos"]]
+opcoes_servicos = list((f"{s['nome']} — {s['preco']}" for s in cfg["servicos"]))
 servico_escolhido = st.selectbox("Serviço desejado:", opcoes_servicos)
 
 st.subheader("2. Escolha o Dia e Horário")
@@ -175,12 +173,12 @@ data_escolhida = st.date_input("Data do atendimento:", value=hoje, min_value=hoj
 if dia_fechado(data_escolhida):
     st.error("Barbearia fechada nesta data! Hoje não há atendimento. Selecione outro dia.")
 else:
-    horarios_livres = []
+    horarios_livres = list()
     atual = datetime.combine(data_escolhida, cfg["inicio"])
     fim_dt = datetime.combine(data_escolhida, cfg["fim"])
     alm_ini = datetime.combine(data_escolhida, cfg["almoco_ini"])
     alm_fim = datetime.combine(data_escolhida, cfg["almoco_fim"])
-    ocupados = [a["hora"] for a in st.session_state.agenda if a["data"] == data_escolhida.isoformat()]
+    ocupados = list((a["hora"] for a in st.session_state.agenda if a["data"] == data_escolhida.isoformat()))
 
     while atual < fim_dt:
         if not (alm_ini <= atual < alm_fim):
@@ -202,8 +200,30 @@ else:
             if not nome_cliente.strip():
                 st.warning("Por favor, digite seu nome para confirmar.")
             else:
-                st.session_state.agenda.append({
+                novo_item = {
                     "data": data_escolhida.isoformat(),
                     "data_br": data_escolhida.strftime("%d/%m/%Y"),
                     "hora": horario_escolhido,
                     "servico": servico_escolhido,
+                    "cliente": nome_cliente.strip(),
+"zap": zap_cliente.strip() 
+} 
+st.session_state.agenda.append(novo_item) 
+msg ​​= ( 
+f"Olá Aisamaque Filho Barber Shop ! Gostaria de confirmar meu agendamento:\n\n" 
+f" Cliente: {nome_cliente.strip()}\n" 
+f" Serviço: {servico_escolhido}\n" 
+f" Dados: {data_escolhida.strftime('%d/%m/%Y')}\n" 
+f" Horário: {horario_escolhido}" 
+) 
+if zap_cliente.strip(): 
+msg += f"\n WhatsApp: {zap_cliente.strip()}"
+link_zap = f"wa.me{urllib.parse.quote(msg)}" 
+st.success(f"Horário {horario_escolhido} reservado para {nome_cliente.strip()}!")
+st.link_button("Enviar Confirmação no WhatsApp (84) 98815-1745", link_zap, use_container_width=True)
+
+Agora está **100% dentro do bloco único** — basta clicar no ícone de copiar no canto superior direito da caixa acima e colar no `streamlit_app.py` no GitHub!
+
+<FollowUp>
+Assim que você colar esse código completo no GitHub e o Streamlit recarregar, me avise se ficou tudo funcionando certinho e me passe os **valores reais dos cortes** quando ele enviar!
+</FollowUp>
