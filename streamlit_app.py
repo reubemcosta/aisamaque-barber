@@ -33,7 +33,7 @@ if "cfg" not in st.session_state:
         "almoco_ini": time(12, 0),
         "almoco_fim": time(13, 30),
         "intervalo": 40,
-        "dias_semana_off": [6],
+        "dias_semana_off":,
         "datas_off": [],
         "servicos": [
             {"nome": "Corte Degradê (Fade)", "preco": "A definir"},
@@ -90,72 +90,14 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-aba_cliente, aba_barbeiro = st.tabs(["Agendar Horário", "Área do Barbeiro"])
+# Verifica se a URL tem ?admin=1 para exibir a área restrita do barbeiro
+modo_admin = st.query_params.get("admin") == "1"
 
-with aba_cliente:
-    st.subheader("1. Escolha o Serviço / Corte")
-    opcoes_servicos = [f"{s['nome']} — {s['preco']}" for s in cfg["servicos"]]
-    servico_escolhido = st.selectbox("Serviço desejado:", opcoes_servicos)
-
-    st.subheader("2. Escolha o Dia e Horário")
-    data_escolhida = st.date_input("Data do atendimento:", value=hoje, min_value=hoje, format="DD/MM/YYYY")
-
-    if dia_fechado(data_escolhida):
-        st.error("Barbearia fechada nesta data! Hoje não há atendimento. Selecione outro dia.")
-    else:
-        horarios_livres = []
-        atual = datetime.combine(data_escolhida, cfg["inicio"])
-        fim_dt = datetime.combine(data_escolhida, cfg["fim"])
-        alm_ini = datetime.combine(data_escolhida, cfg["almoco_ini"])
-        alm_fim = datetime.combine(data_escolhida, cfg["almoco_fim"])
-        ocupados = [a["hora"] for a in st.session_state.agenda if a["data"] == data_escolhida.isoformat()]
-
-        while atual < fim_dt:
-            if not (alm_ini <= atual < alm_fim):
-                h_str = atual.strftime("%H:%M")
-                if h_str not in ocupados:
-                    horarios_livres.append(h_str)
-            atual += timedelta(minutes=cfg["intervalo"])
-
-        if not horarios_livres:
-            st.warning("Todos os horários desta data já foram preenchidos. Escolha outro dia.")
-        else:
-            horario_escolhido = st.selectbox("Horários disponíveis:", horarios_livres)
-
-            st.subheader("3. Seus Dados e Confirmação")
-            nome_cliente = st.text_input("Seu Nome Completo:", placeholder="Ex: João Silva")
-            zap_cliente = st.text_input("Seu WhatsApp (com DDD):", placeholder="Ex: 84 99999-9999")
-
-            if st.button("Confirmar Agendamento"):
-                if not nome_cliente.strip():
-                    st.warning("Por favor, digite seu nome para confirmar.")
-                else:
-                    st.session_state.agenda.append({
-                        "data": data_escolhida.isoformat(),
-                        "data_br": data_escolhida.strftime("%d/%m/%Y"),
-                        "hora": horario_escolhido,
-                        "servico": servico_escolhido,
-                        "cliente": nome_cliente.strip(),
-                        "zap": zap_cliente.strip()
-                    })
-                    msg = (
-                        f"Olá *Aisamaque Filho Barber Shop*! Gostaria de confirmar meu agendamento:\n\n"
-                        f"*Cliente:* {nome_cliente.strip()}\n"
-                        f"*Serviço:* {servico_escolhido}\n"
-                        f"*Data:* {data_escolhida.strftime('%d/%m/%Y')}\n"
-                        f"*Horário:* {horario_escolhido}"
-                    )
-                    if zap_cliente.strip():
-                        msg += f"\n*WhatsApp:* {zap_cliente.strip()}"
-
-                    link_zap = f"https://wa.me{urllib.parse.quote(msg)}"
-                    st.success(f"Horário {horario_escolhido} reservado para {nome_cliente.strip()}!")
-                    st.link_button("Enviar Confirmação no WhatsApp (84) 98815-1745", link_zap, use_container_width=True)
-
-with aba_barbeiro:
-    senha = st.text_input("Senha do Barbeiro (padrão: 1234):", type="password")
-    if senha == "1234":
-        st.success("Acesso liberado!")
+if modo_admin:
+    st.markdown("### Acesso Restrito — Barbeiro")
+    senha = st.text_input("Senha de acesso:", type="password")
+    if senha == "af2026":
+        st.success("Painel liberado!")
 
         st.markdown("### Dias que NÃO vai trabalhar (Folgas / Fechado)")
         dias_semana = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
@@ -199,3 +141,69 @@ with aba_barbeiro:
         st.markdown("### Tabela de Cortes e Valores")
         for idx, srv in enumerate(cfg["servicos"]):
             cs1, cs2, cs3 = st.columns([3, 2, 1])
+            srv["nome"] = cs1.text_input("Corte", value=srv["nome"], key=f"sn_{idx}", label_visibility="collapsed")
+            srv["preco"] = cs2.text_input("Valor", value=srv["preco"], key=f"sp_{idx}", label_visibility="collapsed")
+            if cs3.button("X", key=f"del_{idx}"):
+                cfg["servicos"].pop(idx)
+                st.rerun()
+
+        novo_c = st.text_input("Novo serviço / corte:", placeholder="Ex: Corte Navalhado + Sobrancelha")
+        novo_p = st.text_input("Valor do novo serviço:", placeholder="Ex: R$ 40,00")
+        if st.button("+ Adicionar Serviço"):
+            if novo_c.strip():
+                cfg["servicos"].append({"nome": novo_c.strip(), "preco": novo_p.strip() or "A definir"})
+                st.rerun()
+
+        st.markdown("### Agenda de Clientes Marcados")
+        if not st.session_state.agenda:
+            st.info("Nenhum agendamento registrado ainda.")
+        else:
+            for item in st.session_state.agenda:
+                st.write(f"**{item['data_br']} às {item['hora']}** — {item['cliente']} | {item['servico']} ({item['zap']})")
+        st.divider()
+    elif senha:
+        st.error("Senha incorreta.")
+
+# ================= PORTAL DO CLIENTE =================
+st.subheader("1. Escolha o Serviço / Corte")
+opcoes_servicos = [f"{s['nome']} — {s['preco']}" for s in cfg["servicos"]]
+servico_escolhido = st.selectbox("Serviço desejado:", opcoes_servicos)
+
+st.subheader("2. Escolha o Dia e Horário")
+data_escolhida = st.date_input("Data do atendimento:", value=hoje, min_value=hoje, format="DD/MM/YYYY")
+
+if dia_fechado(data_escolhida):
+    st.error("Barbearia fechada nesta data! Hoje não há atendimento. Selecione outro dia.")
+else:
+    horarios_livres = []
+    atual = datetime.combine(data_escolhida, cfg["inicio"])
+    fim_dt = datetime.combine(data_escolhida, cfg["fim"])
+    alm_ini = datetime.combine(data_escolhida, cfg["almoco_ini"])
+    alm_fim = datetime.combine(data_escolhida, cfg["almoco_fim"])
+    ocupados = [a["hora"] for a in st.session_state.agenda if a["data"] == data_escolhida.isoformat()]
+
+    while atual < fim_dt:
+        if not (alm_ini <= atual < alm_fim):
+            h_str = atual.strftime("%H:%M")
+            if h_str not in ocupados:
+                horarios_livres.append(h_str)
+        atual += timedelta(minutes=cfg["intervalo"])
+
+    if not horarios_livres:
+        st.warning("Todos os horários desta data já foram preenchidos. Escolha outro dia.")
+    else:
+        horario_escolhido = st.selectbox("Horários disponíveis:", horarios_livres)
+
+        st.subheader("3. Seus Dados e Confirmação")
+        nome_cliente = st.text_input("Seu Nome Completo:", placeholder="Ex: João Silva")
+        zap_cliente = st.text_input("Seu WhatsApp (com DDD):", placeholder="Ex: 84 99999-9999")
+
+        if st.button("Confirmar Agendamento"):
+            if not nome_cliente.strip():
+                st.warning("Por favor, digite seu nome para confirmar.")
+            else:
+                st.session_state.agenda.append({
+                    "data": data_escolhida.isoformat(),
+                    "data_br": data_escolhida.strftime("%d/%m/%Y"),
+                    "hora": horario_escolhido,
+                    "servico": servico_escolhido,
