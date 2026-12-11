@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Aisamaque Filho | Barber Shop - Agendamento Online</title>
+  <style>
+    :root {
+      --bg-dark: #0d0d0d;
+      --card-dark: #171717;
+      --card-border: #292929;
+      --gold: #c89b3c;
+      --gold-light: #e0b85c;
+      --text-main: #f5f5f5;
+      --text-muted: #a3a3a3;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg-dark); color: var(--text-main); margin: 0; padding: 0 0 40px; }
+    .app-shell { max-width: 480px; margin: 0 auto; padding: 16px; }
+
+    /* Cabeçalho da Marca */
+    .brand-header {
+      text-align: center;
+      padding: 22px 12px 18px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .brand-sub {
+      letter-spacing: 5px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* Status de Funcionamento (Aberto / Fechado) */
+    .status-banner {
+      margin: 16px 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.94rem;
+      line-height: 1.4;
+    }
+    .status-open {
+      background: rgba(22, 163, 74, 0.14);
+      border: 1px solid rgba(22, 163, 74, 0.45);
+      color: #86efac;
+    }
+    .status-closed {
+      background: rgba(220, 38, 38, 0.16);
+      border: 1px solid rgba(220, 38, 38, 0.55);
+      color: #fca5a5;
+    }
+    .status-closed strong { display: block; font-size: 1.05rem; color: #fecaca; margin-bottom: 2px; }
+
+    /* Links Rápidos Instagram e WhatsApp */
+    .social-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 10px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--card-border);
+      background: var(--card-dark);
+      color: var(--text-main);
+    }
+    .social-btn.zap { border-color: #15803d; color: #86efac; }
+    .social-btn.insta { border-color: #9d174d; color: #f9a8d4; }
+
+    /* Cards e Etapas */
+    .card {
+      background: var(--card-dark);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .step-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-badge {
+      background: var(--gold);
+      color: #000;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    /* Lista de Serviços */
+    .service-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+      background: #121212;
+    }
+    .service-item.selected {
+      border-color: var(--gold);
+      background: rgba(200, 155, 60, 0.12);
+    }
+    .service-name { font-weight: 600; font-size: 0.94rem; }
+    .service-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .service-price { font-weight: 700; color: var(--gold-light); font-size: 0.95rem; white-space: nowrap; margin-left: 10px; }
+
+    /* Inputs e Grade de Horários */
+    label { display: block; font-size: 0.82rem; color: var(--text-muted); margin: 10px 0 5px; }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: #121212;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .slot-btn {
+      padding: 11px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--card-border);
+      background: #121212;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .slot-btn.selected {
+      background: var(--gold);
+      color: #000;
+      border-color: var(--gold);
+    }
+    .slot-btn:disabled {
+      opacity: 0.32;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+      color: #0d0d0d;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Modal / Painel do Barbeiro */
+    .footer-admin { text-align: center; margin-top: 24px; }
+    .admin-link { background: none; border: none; color: var(--text-muted); font-size: 0.8rem; text-decoration: underline; cursor: pointer; }
+    .admin-panel { display: none; margin-top: 16px; border: 1px solid var(--gold); }
+    .admin-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; padding: 9px 6px; border-radius: 8px; border: 1px solid var(--card-border); background: #121212; color: #fff; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--gold); color: #000; }
+    .tag-off { display: inline-flex; align-items: center; gap: 6px; background: #291515; border: 1px solid #7f1d1d; color: #fca5a5; padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; margin: 4px 4px 0 0; }
+    .tag-off button { background: none; border: none; color: #fff; font-weight: 700; cursor: pointer; }
+    .booking-card { background: #121212; border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Cabeçalho com Logotipo Oficial -->
+  <div class="brand-header">
+    <svg width="290" height="115" viewBox="0 0 360 140" xmlns="http://w3.org">
+      <!-- Tesoura Dourada + Iniciais A e F -->
+      <text x="134" y="54" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="22" fill="#f5f5f5">A</text>
+      <text x="212" y="54" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="22" fill="#f5f5f5">F</text>
+      <g transform="translate(158, 12) scale(0.88)">
+        <!-- Lâmina 1 -->
+        <path d="M8 4 L30 44 L25 47 L4 7 Z" fill="#c89b3c"/>
+        <!-- Lâmina 2 -->
+        <path d="M42 4 L20 44 L25 47 L46 7 Z" fill="#e0b85c"/>
+        <!-- Anel Esquerdo -->
+        <circle cx="14" cy="62" r="9" fill="none" stroke="#c89b3c" stroke-width="3.2"/>
+        <path d="M22 44 L17 54" stroke="#c89b3c" stroke-width="3.2"/>
+        <!-- Anel Direito -->
+        <circle cx="36" cy="62" r="9" fill="none" stroke="#e0b85c" stroke-width="3.2"/>
+        <path d="M28 44 L33 54" stroke="#e0b85c" stroke-width="3.2"/>
+        <!-- Parafuso Central -->
+        <circle cx="25" cy="40" r="2.2" fill="#171717"/>
+      </g>
+      <!-- Nome Principal -->
+      <text x="180" y="102" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="25" letter-spacing="1.5" fill="#ffffff">AISAMAQUE FILHO</text>
+      <!-- Subtítulo -->
+      <text x="180" y="126" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="13" letter-spacing="5.5" fill="#b5b5b5">BARBER SHOP</text>
+    </svg>
+  </div>
+
+  <!-- Banner Dinâmico: Aberto ou Fechado Hoje -->
+  <div id="bannerStatus" class="status-banner status-open"></div>
+
+  <!-- Botões Diretos Instagram e WhatsApp -->
+  <div class="social-row">
+    <a class="social-btn insta" href="https://instagram.com" target="_blank" rel="noopener">
+      Instagram @aisamaque.filho_barber
+    </a>
+    <a class="social-btn zap" href="https://wa.me" target="_blank" rel="noopener">
+      WhatsApp (84) 98815-1745
+    </a>
+  </div>
+
+  <!-- PORTAL DO CLIENTE -->
+  <div id="portalCliente">
+    <!-- Passo 1: Serviços -->
+    <div class="card">
+      <div class="step-title"><span class="step-badge">1</span> Escolha o Serviço / Corte</div>
+      <div id="listaServicosCliente"></div>
+    </div>
+
+    <!-- Passo 2: Data e Horário -->
+    <div class="card">
+      <div class="step-title"><span class="step-badge">2</span> Escolha o Dia e Horário</div>
+      <label for="dataAgendamento">Data do Atendimento</label>
+      <input type="date" id="dataAgendamento" onchange="atualizarHorariosDisponiveis()">
+
+      <div id="avisoDiaFechado" style="display:none; color:#fca5a5; background:#291515; border:1px solid #7f1d1d; padding:12px; border-radius:10px; margin-top:10px; font-size:0.88rem; text-align:center;">
+        <strong>Fechado nesta data!</strong><br>Hoje não há atendimento. Escolha outro dia no calendário acima.
+      </div>
+
+      <div id="boxHorarios">
+        <label>Horários Disponíveis</label>
+        <div id="gradeHorarios" class="slots-grid"></div>
+      </div>
+    </div>
+
+    <!-- Passo 3: Dados do Cliente e Confirmação -->
+    <div class="card">
+      <div class="step-title"><span class="step-badge">3</span> Seus Dados e Confirmação</div>
+      <label for="clienteNome">Seu Nome Completo</label>
+      <input type="text" id="clienteNome" placeholder="Ex: João Silva">
+
+      <label for="clienteZap">Seu WhatsApp (com DDD)</label>
+      <input type="tel" id="clienteZap" placeholder="Ex: 84 99999-9999">
+
