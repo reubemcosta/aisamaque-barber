@@ -33,7 +33,7 @@ if "cfg" not in st.session_state:
         "almoco_ini": time(12, 0),
         "almoco_fim": time(13, 30),
         "intervalo": 40,
-        "dias_semana_off":,
+        "dias_semana_off": [6],
         "datas_off": [],
         "servicos": [
             {"nome": "Corte Degradê (Fade)", "preco": "A definir"},
