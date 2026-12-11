@@ -9,7 +9,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Estilo escuro e dourado da marca
 st.markdown("""
 <style>
   .stApp { background-color: #0d0d0d; color: #f5f5f5; }
@@ -27,7 +26,6 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Estado inicial (serviços, horários, folgas e agenda)
 if "cfg" not in st.session_state:
     st.session_state.cfg = {
         "inicio": time(8, 0),
@@ -35,7 +33,7 @@ if "cfg" not in st.session_state:
         "almoco_ini": time(12, 0),
         "almoco_fim": time(13, 30),
         "intervalo": 40,
-        "dias_semana_off":,  # 6 = Domingo fechado por padrão
+        "dias_semana_off":,
         "datas_off": [],
         "servicos": [
             {"nome": "Corte Degradê (Fade)", "preco": "A definir"},
@@ -59,7 +57,6 @@ def dia_fechado(dt: date) -> bool:
         return True
     return False
 
-# Logotipo SVG Oficial Aisamaque Filho Barber Shop
 st.markdown("""
 <div class="brand-box">
   <svg width="290" height="115" viewBox="0 0 360 140">
@@ -80,14 +77,12 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# Banner automático de Aberto ou Fechado Hoje
 hoje = date.today()
 if dia_fechado(hoje):
     st.markdown('<div class="banner-closed"><strong>BARBEARIA FECHADA HOJE</strong><br>Hoje não há atendimento. Escolha outra data disponível abaixo.</div>', unsafe_allow_html=True)
 else:
     st.markdown(f'<div class="banner-open">ATENDIMENTO NORMAL HOJE ({cfg["inicio"].strftime("%H:%M")} às {cfg["fim"].strftime("%H:%M")})<br>Agende seu horário abaixo</div>', unsafe_allow_html=True)
 
-# Botões Instagram e WhatsApp
 st.markdown("""
 <div class="social-links">
   <a class="social-btn insta-btn" href="https://instagram.com" target="_blank">@aisamaque.filho_barber</a>
@@ -97,7 +92,6 @@ st.markdown("""
 
 aba_cliente, aba_barbeiro = st.tabs(["Agendar Horário", "Área do Barbeiro"])
 
-# ================= PORTAL DO CLIENTE =================
 with aba_cliente:
     st.subheader("1. Escolha o Serviço / Corte")
     opcoes_servicos = [f"{s['nome']} — {s['preco']}" for s in cfg["servicos"]]
@@ -109,7 +103,6 @@ with aba_cliente:
     if dia_fechado(data_escolhida):
         st.error("Barbearia fechada nesta data! Hoje não há atendimento. Selecione outro dia.")
     else:
-        # Gera grade de horários livres
         horarios_livres = []
         atual = datetime.combine(data_escolhida, cfg["inicio"])
         fim_dt = datetime.combine(data_escolhida, cfg["fim"])
@@ -159,7 +152,6 @@ with aba_cliente:
                     st.success(f"Horário {horario_escolhido} reservado para {nome_cliente.strip()}!")
                     st.link_button("Enviar Confirmação no WhatsApp (84) 98815-1745", link_zap, use_container_width=True)
 
-# ================= PORTAL DO BARBEIRO =================
 with aba_barbeiro:
     senha = st.text_input("Senha do Barbeiro (padrão: 1234):", type="password")
     if senha == "1234":
@@ -200,3 +192,10 @@ with aba_barbeiro:
         with c2:
             cfg["fim"] = st.time_input("Fechamento:", value=cfg["fim"])
             cfg["almoco_fim"] = st.time_input("Fim Almoço:", value=cfg["almoco_fim"])
+
+        opcoes_int = [30, 40, 45, 60]
+        cfg["intervalo"] = st.selectbox("Tempo por corte (minutos):", opcoes_int, index=opcoes_int.index(cfg["intervalo"]))
+
+        st.markdown("### Tabela de Cortes e Valores")
+        for idx, srv in enumerate(cfg["servicos"]):
+            cs1, cs2, cs3 = st.columns([3, 2, 1])
