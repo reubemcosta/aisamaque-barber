@@ -298,32 +298,30 @@ else:
         horario_escolhido = st.selectbox("Horários disponíveis:", horarios_livres)
         st.subheader("3. Seus Dados e Confirmação")
         nome_cliente = st.text_input("Seu Nome Completo:", placeholder="Ex: João Silva")
-tel_cliente = st.text_input("Seu WhatsApp (com DDD):", placeholder="Ex: 84 99999-9999")
-if st.button("Confirmar Agendamento"):
-if not nome_cliente.strip():
-st.warning("Por favor, digite seu nome para confirmar.")
-else:
-nome_corte_limpo = servico_escolhido.split(" — ")[0]
-preco_corte_txt = servico_escolhido.split(" — ")[1] if " — " in servico_escolhido else "0"
-dados["agenda"].append({
-"data": data_escolhida.isoformat(),
-"data_br": data_escolhida.strftime("%d/%m/%Y"),
-"hora": horario_escolhido,
-"servico": servico_escolhido,
-"nome_corte": nome_corte_limpo,
-"valor_num": extrair_valor(preco_corte_txt),
-"cliente": nome_cliente.strip(),
-"telefone": tel_cliente.strip(),
-"status": "Agendado"
-})
-salvar_dados(dados)
-msg = f"Olá Aisamaque Filho Barber Shop! Gostaria de confirmar meu agendamento:\n\nCliente: {nome_cliente.strip()}\nServiço: {servico_escolhido}\nData: {data_escolhida.strftime('%d/%m/%Y')}\nHorário: {horario_escolhido}"
-if tel_cliente.strip():
-msg += f"\nWhatsApp: {tel_cliente.strip()}"
-link_zap = "wa.me" + urllib.parse.quote(msg)
-st.success(f"Horário {horario_escolhido} reservado para {nome_cliente.strip()}!")
-st.link_button("Enviar Confirmação no WhatsApp (84) 98815-1745", link_zap, use_container_width=True)
+        tel_cliente = st.text_input("Seu WhatsApp (com DDD):", placeholder="Ex: 84 99999-9999")
 
-<FollowUp>
-Assim que você atualizar o `streamlit_app.py` com a **Parte A** e a **Parte B**, abra o link dele com **`/?admin=1`** no final (senha **`af2026`**) e veja que a primeira aba já abre direto em **"Cortes / Valores"** para ele mesmo ajustar os preços quando quiser!
-</FollowUp>
+        if st.button("Confirmar Agendamento"):
+            if not nome_cliente.strip():
+                st.warning("Por favor, digite seu nome para confirmar.")
+            else:
+                partes_srv = servico_escolhido.split(" — ")
+                nome_corte_limpo = partes_srv[0]
+                preco_corte_txt = partes_srv[1] if len(partes_srv) > 1 else "0"
+                dados["agenda"].append({
+                    "data": data_escolhida.isoformat(),
+                    "data_br": data_escolhida.strftime("%d/%m/%Y"),
+                    "hora": horario_escolhido,
+                    "servico": servico_escolhido,
+                    "nome_corte": nome_corte_limpo,
+                    "valor_num": extrair_valor(preco_corte_txt),
+                    "cliente": nome_cliente.strip(),
+                    "telefone": tel_cliente.strip(),
+                    "status": "Agendado"
+                })
+                salvar_dados(dados)
+                msg = f"Olá *Aisamaque Filho Barber Shop*! Gostaria de confirmar meu agendamento:\n\n*Cliente:* {nome_cliente.strip()}\n*Serviço:* {servico_escolhido}\n*Data:* {data_escolhida.strftime('%d/%m/%Y')}\n*Horário:* {horario_escolhido}"
+                if tel_cliente.strip():
+                    msg += f"\n*WhatsApp:* {tel_cliente.strip()}"
+                link_zap = "https://wa.me" + urllib.parse.quote(msg)
+                st.success(f"Horário {horario_escolhido} reservado para {nome_cliente.strip()}!")
+                st.link_button("Enviar Confirmação no WhatsApp (84) 98815-1745", link_zap, use_container_width=True)
