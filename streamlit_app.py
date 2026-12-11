@@ -289,10 +289,11 @@ else:
                         msg = f"Olá *Aisamaque Filho Barber Shop*! Gostaria de confirmar meu agendamento:\n\n*Cliente:* {nome_cliente.strip()}\n*Serviço:* {servico_escolhido}\n*Data:* {data_escolhida.strftime('%d/%m/%Y')}\n*Horário:* {horario_escolhido}"
                         if tel_cliente.strip():
                             msg += f"\n*WhatsApp:* {tel_cliente.strip()}"
-                        link_zap = f"https://whatsapp.com{urllib.parse.quote(msg)}"
+                                                link_zap = "https://whatsapp.com" + urllib.parse.quote(msg)
                         st.success(f"Horário {horario_escolhido} reservado! Clique abaixo para enviar no WhatsApp do barbeiro:")
-                        st.link_button(
-                            "Enviar Agora para o WhatsApp (84) 98815-1745",
-                            link_zap,
-                            use_container_width=True
+                        st.markdown(
+                            f'<a href="{link_zap}" target="_blank" style="display:block; text-align:center; background:#16a34a; color:#ffffff; font-weight:800; padding:14px; border-radius:10px; text-decoration:none; margin-top:8px;">Enviar Confirmação no WhatsApp (84) 98815-1745</a>',
+                            unsafe_allow_html=True
                         )
+                        url_resp = f"https://whatsapp.com{tel_limpo}&text={urllib.parse.quote(resp_txt)}"
+
