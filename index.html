@@ -5,61 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Aisamaque Filho | Barber Shop</title>
   <style>
-    :root {
-      --bg-dark: #0d0d0d;
-      --card-dark: #171717;
-      --card-border: #292929;
-      --gold: #c89b3c;
-      --gold-light: #e0b85c;
-      --text-main: #f5f5f5;
-      --text-muted: #a3a3a3;
-    }
-    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg-dark); color: var(--text-main); margin: 0; padding: 0 0 40px; }
-    .app-shell { max-width: 480px; margin: 0 auto; padding: 16px; }
-    .brand-header { text-align: center; padding: 20px 12px 16px; border-bottom: 1px solid var(--card-border); }
-    .status-banner { margin: 16px 0; padding: 14px 16px; border-radius: 12px; text-align: center; font-weight: 600; font-size: 0.92rem; line-height: 1.4; }
-    .status-open { background: rgba(22, 163, 74, 0.14); border: 1px solid rgba(22, 163, 74, 0.45); color: #86efac; }
-    .status-closed { background: rgba(220, 38, 38, 0.16); border: 1px solid rgba(220, 38, 38, 0.55); color: #fca5a5; }
-    .status-closed strong { display: block; font-size: 1.05rem; color: #fecaca; margin-bottom: 2px; }
-    .social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
-    .social-btn { display: flex; align-items: center; justify-content: center; padding: 11px 8px; border-radius: 10px; text-decoration: none; font-size: 0.82rem; font-weight: 600; border: 1px solid var(--card-border); background: var(--card-dark); color: var(--text-main); text-align: center; }
-    .social-btn.zap { border-color: #15803d; color: #86efac; }
-    .social-btn.insta { border-color: #9d174d; color: #f9a8d4; }
-    .card { background: var(--card-dark); border: 1px solid var(--card-border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
-    .step-title { font-size: 0.95rem; font-weight: 700; color: var(--gold-light); margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
-    .step-badge { background: var(--gold); color: #000; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 800; }
-    .service-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid var(--card-border); border-radius: 10px; margin-bottom: 8px; cursor: pointer; background: #121212; }
-    .service-item.selected { border-color: var(--gold); background: rgba(200, 155, 60, 0.14); }
-    .service-name { font-weight: 600; font-size: 0.94rem; }
-    .service-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
-    .service-price { font-weight: 700; color: var(--gold-light); font-size: 0.92rem; white-space: nowrap; margin-left: 10px; }
-    label { display: block; font-size: 0.82rem; color: var(--text-muted); margin: 10px 0 5px; }
-    input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--card-border); background: #121212; color: #fff; font-size: 0.95rem; }
-    .slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .slot-btn { padding: 11px 6px; border-radius: 9px; border: 1px solid var(--card-border); background: #121212; color: #fff; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
-    .slot-btn.selected { background: var(--gold); color: #000; border-color: var(--gold); }
-    .slot-btn:disabled { opacity: 0.32; text-decoration: line-through; cursor: not-allowed; }
-    .btn-primary { width: 100%; padding: 15px; border-radius: 12px; border: none; background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%); color: #0d0d0d; font-weight: 800; font-size: 1rem; cursor: pointer; margin-top: 14px; }
-    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-    .footer-admin { text-align: center; margin-top: 24px; font-size: 0.8rem; color: var(--text-muted); }
-    .admin-link { background: none; border: none; color: var(--text-muted); font-size: 0.8rem; text-decoration: underline; cursor: pointer; margin-top: 8px; }
-    .admin-panel { display: none; margin-top: 16px; border: 1px solid var(--gold); }
-    .admin-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
-    .tab-btn { flex: 1; padding: 9px 4px; border-radius: 8px; border: 1px solid var(--card-border); background: #121212; color: #fff; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
-    .tab-btn.active { background: var(--gold); color: #000; }
-    .tag-off { display: inline-flex; align-items: center; gap: 6px; background: #291515; border: 1px solid #7f1d1d; color: #fca5a5; padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; margin: 4px 4px 0 0; }
-    .tag-off button { background: none; border: none; color: #fff; font-weight: 700; cursor: pointer; }
-    .booking-card { background: #121212; border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.85rem; }
+    :root { --bg: #0d0d0d; --card: #171717; --border: #2a2a2a; --gold: #c89b3c; --gold-light: #e0b85c; --text: #f5f5f5; --muted: #a3a3a3; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); margin: 0; padding: 0 0 40px; }
+    .app { max-width: 480px; margin: 0 auto; padding: 16px; }
+    .header { text-align: center; padding: 18px 10px 14px; border-bottom: 1px solid var(--border); }
+    .banner { margin: 16px 0; padding: 14px; border-radius: 12px; text-align: center; font-weight: 600; font-size: 0.92rem; line-height: 1.4; }
+    .banner.open { background: rgba(22, 163, 74, 0.14); border: 1px solid rgba(22, 163, 74, 0.45); color: #86efac; }
+    .banner.closed { background: rgba(220, 38, 38, 0.16); border: 1px solid rgba(220, 38, 38, 0.55); color: #fca5a5; }
+    .banner.closed strong { display: block; font-size: 1.05rem; color: #fecaca; margin-bottom: 2px; }
+    .social { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .social a { display: flex; align-items: center; justify-content: center; padding: 11px 8px; border-radius: 10px; text-decoration: none; font-size: 0.82rem; font-weight: 600; background: var(--card); border: 1px solid var(--border); }
+    .social a.insta { border-color: #9d174d; color: #f9a8d4; }
+    .social a.zap { border-color: #15803d; color: #86efac; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+    .title { font-size: 0.95rem; font-weight: 700; color: var(--gold-light); margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .badge { background: var(--gold); color: #000; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 800; }
+    .srv { display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; cursor: pointer; background: #121212; }
+    .srv.active { border-color: var(--gold); background: rgba(200, 155, 60, 0.14); }
+    .srv-name { font-weight: 600; font-size: 0.94rem; }
+    .srv-desc { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .srv-price { font-weight: 700; color: var(--gold-light); font-size: 0.92rem; white-space: nowrap; margin-left: 10px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 5px; }
+    input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #121212; color: #fff; font-size: 0.95rem; }
+    .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .slot { padding: 11px 6px; border-radius: 9px; border: 1px solid var(--border); background: #121212; color: #fff; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+    .slot.active { background: var(--gold); color: #000; border-color: var(--gold); }
+    .slot:disabled { opacity: 0.3; text-decoration: line-through; cursor: not-allowed; }
+    .btn { width: 100%; padding: 15px; border-radius: 12px; border: none; background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: #0d0d0d; font-weight: 800; font-size: 1rem; cursor: pointer; margin-top: 14px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .footer { text-align: center; margin-top: 24px; font-size: 0.8rem; color: var(--muted); }
+    .link-btn { background: none; border: none; color: var(--muted); font-size: 0.8rem; text-decoration: underline; cursor: pointer; margin-top: 8px; }
+    .admin { display: none; margin-top: 16px; border: 1px solid var(--gold); }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .tab { flex: 1; padding: 9px 4px; border-radius: 8px; border: 1px solid var(--border); background: #121212; color: #fff; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .tab.active { background: var(--gold); color: #000; }
+    .tag { display: inline-flex; align-items: center; gap: 6px; background: #291515; border: 1px solid #7f1d1d; color: #fca5a5; padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; margin: 4px 4px 0 0; }
+    .tag button { background: none; border: none; color: #fff; font-weight: 700; cursor: pointer; }
+    .item-box { background: #121212; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.85rem; }
   </style>
 </head>
 <body>
-
-<div class="app-shell">
-  <div class="brand-header">
+<div class="app">
+  <div class="header">
     <svg width="290" height="115" viewBox="0 0 360 140">
-      <text x="134" y="54" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="22" fill="#f5f5f5">A</text>
-      <text x="212" y="54" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="22" fill="#f5f5f5">F</text>
+      <text x="134" y="54" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#f5f5f5">A</text>
+      <text x="212" y="54" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#f5f5f5">F</text>
       <g transform="translate(158, 12) scale(0.88)">
         <path d="M8 4 L30 44 L25 47 L4 7 Z" fill="#c89b3c"/>
         <path d="M42 4 L20 44 L25 47 L46 7 Z" fill="#e0b85c"/>
@@ -69,78 +60,381 @@
         <path d="M28 44 L33 54" stroke="#e0b85c" stroke-width="3.2"/>
         <circle cx="25" cy="40" r="2.2" fill="#171717"/>
       </g>
-      <text x="180" y="102" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="25" letter-spacing="1.5" fill="#ffffff">AISAMAQUE FILHO</text>
-      <text x="180" y="126" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="13" letter-spacing="5.5" fill="#b5b5b5">BARBER SHOP</text>
+      <text x="180" y="102" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="25" letter-spacing="1.5" fill="#ffffff">AISAMAQUE FILHO</text>
+      <text x="180" y="126" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="13" letter-spacing="5.5" fill="#b5b5b5">BARBER SHOP</text>
     </svg>
   </div>
 
-  <div id="bannerStatus" class="status-banner status-open"></div>
+  <div id="banner" class="banner open"></div>
 
-  <div class="social-row">
-    <a class="social-btn insta" href="https://instagram.com" target="_blank" rel="noopener">
-      @aisamaque.filho_barber
-    </a>
-    <a class="social-btn zap" href="https://wa.me" target="_blank" rel="noopener">
-      WhatsApp (84) 98815-1745
-    </a>
+  <div class="social">
+    <a class="insta" href="https://instagram.com" target="_blank" rel="noopener">@aisamaque.filho_barber</a>
+    <a class="zap" href="https://wa.me" target="_blank" rel="noopener">WhatsApp (84) 98815-1745</a>
   </div>
 
   <div class="card">
-    <div class="step-title"><span class="step-badge">1</span> Escolha o Serviço / Corte</div>
-    <div id="listaServicosCliente"></div>
+    <div class="title"><span class="badge">1</span> Escolha o Serviço / Corte</div>
+    <div id="listaServicos"></div>
   </div>
 
   <div class="card">
-    <div class="step-title"><span class="step-badge">2</span> Escolha o Dia e Horário</div>
-    <label for="dataAgendamento">Data do Atendimento</label>
-    <input type="date" id="dataAgendamento" onchange="atualizarHorariosDisponiveis()">
-
-    <div id="avisoDiaFechado" style="display:none; color:#fca5a5; background:#291515; border:1px solid #7f1d1d; padding:12px; border-radius:10px; margin-top:10px; font-size:0.88rem; text-align:center;">
-      <strong>Fechado nesta data!</strong><br>Hoje não há atendimento. Escolha outro dia disponível no calendário acima.
+    <div class="title"><span class="badge">2</span> Escolha o Dia e Horário</div>
+    <label for="dataSel">Data do Atendimento</label>
+    <input type="date" id="dataSel" onchange="renderHorarios()">
+    <div id="avisoFechado" style="display:none; color:#fca5a5; background:#291515; border:1px solid #7f1d1d; padding:12px; border-radius:10px; margin-top:10px; font-size:0.88rem; text-align:center;">
+      <strong>Fechado nesta data!</strong><br>Hoje não há atendimento. Escolha outro dia disponível acima.
     </div>
-
     <div id="boxHorarios">
       <label>Horários Disponíveis</label>
-      <div id="gradeHorarios" class="slots-grid"></div>
+      <div id="gradeHorarios" class="slots"></div>
     </div>
   </div>
 
   <div class="card">
-    <div class="step-title"><span class="step-badge">3</span> Seus Dados e Confirmação</div>
-    <label for="clienteNome">Seu Nome Completo</label>
-    <input type="text" id="clienteNome" placeholder="Ex: João Silva">
-
-    <label for="clienteZap">Seu WhatsApp (com DDD)</label>
-    <input type="tel" id="clienteZap" placeholder="Ex: 84 99999-9999">
-
-    <button type="button" id="btnConfirmar" class="btn-primary" onclick="confirmarAgendamento()">
-      Confirmar Agendamento no WhatsApp
-    </button>
+    <div class="title"><span class="badge">3</span> Seus Dados e Confirmação</div>
+    <label for="cliNome">Seu Nome Completo</label>
+    <input type="text" id="cliNome" placeholder="Ex: João Silva">
+    <label for="cliZap">Seu WhatsApp (com DDD)</label>
+    <input type="tel" id="cliZap" placeholder="Ex: 84 99999-9999">
+    <button type="button" id="btnAgendar" class="btn" onclick="agendar()">Confirmar Agendamento no WhatsApp</button>
   </div>
-
-  <div class="footer-admin">
+  <div class="footer">
     <div>Aisamaque Filho Barber Shop • Atendimento com hora marcada</div>
-    <button type="button" class="admin-link" onclick="abrirLoginBarbeiro()">Área do Barbeiro (Folgas, Horários e Cortes)</button>
+    <button type="button" class="link-btn" onclick="abrirAdmin()">Área do Barbeiro (Folgas, Horários e Cortes)</button>
   </div>
 
-  <div id="painelBarbeiro" class="card admin-panel">
+  <div id="painelAdmin" class="card admin">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <strong style="color:var(--gold-light);">Painel do Barbeiro</strong>
-      <button type="button" class="admin-link" style="margin:0;" onclick="fecharPainelBarbeiro()">Fechar</button>
+      <button type="button" class="link-btn" style="margin:0;" onclick="document.getElementById('painelAdmin').style.display='none'">Fechar</button>
     </div>
 
-    <div class="admin-tabs">
-      <button type="button" class="tab-btn active" onclick="trocarAbaAdmin('folgas', this)">Dias Fechados</button>
-      <button type="button" class="tab-btn" onclick="trocarAbaAdmin('horarios', this)">Horários</button>
-      <button type="button" class="tab-btn" onclick="trocarAbaAdmin('servicos', this)">Cortes</button>
-      <button type="button" class="tab-btn" onclick="trocarAbaAdmin('agenda', this)">Agenda</button>
+    <div class="tabs">
+      <button type="button" class="tab active" onclick="mudarAba('folgas', this)">Dias Fechados</button>
+      <button type="button" class="tab" onclick="mudarAba('horarios', this)">Horários</button>
+      <button type="button" class="tab" onclick="mudarAba('cortes', this)">Cortes</button>
+      <button type="button" class="tab" onclick="mudarAba('agenda', this)">Agenda</button>
     </div>
 
-    <div id="aba-folgas">
-      <label>Bloquear dia em que NÃO vai trabalhar (folga/feriado):</label>
+    <div id="tab-folgas">
+      <label>Bloquear data em que NÃO vai trabalhar:</label>
       <div style="display:flex; gap:8px;">
-        <input type="date" id="novaDataFolga">
-        <button type="button" class="btn-primary" style="margin:0; width:auto; padding:0 16px;" onclick="adicionarFolga()">Bloquear</button>
+        <input type="date" id="inputFolga">
+        <button type="button" class="btn" style="margin:0; width:auto; padding:0 16px;" onclick="addFolga()">Bloquear</button>
       </div>
-      <label style="margin-top:12px;">Dias da semana fechados fixos:</label>
+      <label style="margin-top:12px;">Dias fixos fechados na semana:</label>
       <div style="display:flex; gap:14px; margin-top:6px; font-size:0.88rem;">
+        <label style="display:inline-flex; align-items:center; gap:6px; margin:0; color:#fff;"><input type="checkbox" id="chkDom" style="width:auto;" onchange="saveDias()"> Domingo</label>
+        <label style="display:inline-flex; align-items:center; gap:6px; margin:0; color:#fff;"><input type="checkbox" id="chkSeg" style="width:auto;" onchange="saveDias()"> Segunda</label>
+      </div>
+      <label style="margin-top:12px;">Datas bloqueadas:</label>
+      <div id="listaFolgas"></div>
+    </div>
+
+    <div id="tab-horarios" style="display:none;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div><label>Abertura</label><input type="time" id="hIni"></div>
+        <div><label>Fechamento</label><input type="time" id="hFim"></div>
+        <div><label>Início Almoço</label><input type="time" id="hAlmIni"></div>
+        <div><label>Fim Almoço</label><input type="time" id="hAlmFim"></div>
+      </div>
+      <label>Duração por corte</label>
+      <select id="hPasso">
+        <option value="30">30 minutos</option>
+        <option value="40">40 minutos</option>
+        <option value="45">45 minutos</option>
+        <option value="60">1 hora</option>
+      </select>
+      <button type="button" class="btn" onclick="saveHorarios()">Salvar Horários</button>
+    </div>
+
+    <div id="tab-cortes" style="display:none;">
+      <div id="listaCortesAdmin"></div>
+      <label style="margin-top:12px; color:var(--gold-light);">Adicionar novo corte / serviço:</label>
+      <input type="text" id="cNome" placeholder="Nome do Corte (Ex: Degradê Navalhado)" style="margin-bottom:8px;">
+      <input type="text" id="cPreco" placeholder="Valor (Ex: R$ 35,00)" style="margin-bottom:8px;">
+      <input type="text" id="cDesc" placeholder="Descrição curta">
+      <button type="button" class="btn" onclick="addCorte()">+ Adicionar Serviço</button>
+    </div>
+
+    <div id="tab-agenda" style="display:none;">
+      <div id="listaAgenda"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var padrao = {
+    ini: '08:00',
+    fim: '19:00',
+    almIni: '12:00',
+    almFim: '13:30',
+    passo: 40,
+    diasOff:,
+    datasOff: [],
+    cortes: [
+      { nome: 'Corte Degradê (Fade)', preco: 'A definir', desc: 'Degradê baixo, médio ou alto com acabamento' },
+      { nome: 'Corte Degradê Navalhado', preco: 'A definir', desc: 'Degradê zerado na navalha + finalização' },
+      { nome: 'Corte Social / Tesoura', preco: 'A definir', desc: 'Corte clássico tradicional' },
+      { nome: 'Barba Completa', preco: 'A definir', desc: 'Modelagem na navalha e hidratação' },
+      { nome: 'Combo Corte + Barba', preco: 'A definir', desc: 'Pacote completo cabelo e barba' },
+      { nome: 'Sobrancelha na Navalha', preco: 'A definir', desc: 'Limpeza e alinhamento' }
+    ]
+  };
+
+  var cfg = JSON.parse(localStorage.getItem('af_cfg')) || padrao;
+  var agenda = JSON.parse(localStorage.getItem('af_agenda')) || [];
+  var srvIdx = 0;
+  var horaSel = '';
+
+  function salvar() {
+    localStorage.setItem('af_cfg', JSON.stringify(cfg));
+    localStorage.setItem('af_agenda', JSON.stringify(agenda));
+  }
+
+  function hoje() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function dataBR(iso) {
+    return iso ? iso.split('-').reverse().join('/') : '';
+  }
+
+  function isFechado(iso) {
+    if (!iso) return false;
+    if (cfg.datasOff.indexOf(iso) !== -1) return true;
+    var p = iso.split('-');
+    var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return cfg.diasOff.indexOf(dt.getDay()) !== -1;
+  }
+
+  function renderBanner() {
+    var b = document.getElementById('banner');
+    if (isFechado(hoje())) {
+      b.className = 'banner closed';
+      b.innerHTML = '<strong>BARBEARIA FECHADA HOJE</strong>Hoje não há atendimento. Agende para os próximos dias disponíveis.';
+    } else {
+      b.className = 'banner open';
+      b.innerHTML = 'ATENDIMENTO NORMAL HOJE (' + cfg.ini + ' às ' + cfg.fim + ')<br><span style="font-weight:400; font-size:0.84rem;">Escolha seu corte e horário abaixo</span>';
+    }
+  }
+
+  function renderServicos() {
+    var box = document.getElementById('listaServicos');
+    box.innerHTML = '';
+    cfg.cortes.forEach(function(c, i) {
+      var el = document.createElement('div');
+      el.className = 'srv' + (i === srvIdx ? ' active' : '');
+      el.onclick = function() { srvIdx = i; renderServicos(); };
+      el.innerHTML = '<div><div class="srv-name">' + c.nome + '</div><div class="srv-desc">' + (c.desc || '') + '</div></div><div class="srv-price">' + c.preco + '</div>';
+      box.appendChild(el);
+    });
+  }
+
+  function toMin(hhmm) {
+    var p = hhmm.split(':');
+    return Number(p[0]) * 60 + Number(p[1]);
+  }
+
+  function toHora(m) {
+    return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  }
+
+  function renderHorarios() {
+    var dt = document.getElementById('dataSel').value;
+    var av = document.getElementById('avisoFechado');
+    var bx = document.getElementById('boxHorarios');
+    var gr = document.getElementById('gradeHorarios');
+    var bt = document.getElementById('btnAgendar');
+    horaSel = '';
+
+    if (isFechado(dt)) {
+      av.style.display = 'block';
+      bx.style.display = 'none';
+      bt.disabled = true;
+      return;
+    }
+
+    av.style.display = 'none';
+    bx.style.display = 'block';
+    bt.disabled = false;
+    gr.innerHTML = '';
+
+    var ini = toMin(cfg.ini);
+    var fim = toMin(cfg.fim);
+    var aIni = toMin(cfg.almIni);
+    var aFim = toMin(cfg.almFim);
+    var passo = Number(cfg.passo) || 40;
+    var ocup = agenda.filter(function(a) { return a.data === dt; }).map(function(a) { return a.hora; });
+
+    for (var m = ini; m < fim; m += passo) {
+      if (m >= aIni && m < aFim) continue;
+      var h = toHora(m);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'slot';
+      b.textContent = h;
+      if (ocup.indexOf(h) !== -1) {
+        b.disabled = true;
+      } else {
+        b.onclick = (function(hora, btn) {
+          return function() {
+            horaSel = hora;
+            document.querySelectorAll('.slot').forEach(function(x) { x.classList.remove('active'); });
+            btn.classList.add('active');
+          };
+        })(h, b);
+      }
+      gr.appendChild(b);
+    }
+  }
+
+  function agendar() {
+    var dt = document.getElementById('dataSel').value;
+    var nome = document.getElementById('cliNome').value.trim();
+    var zap = document.getElementById('cliZap').value.trim();
+    var corte = cfg.cortes[srvIdx];
+
+    if (isFechado(dt)) return alert('A barbearia está fechada nesta data.');
+    if (!horaSel) return alert('Selecione um horário disponível.');
+    if (!nome) return alert('Digite seu nome completo.');
+
+    agenda.push({ data: dt, hora: horaSel, corte: corte.nome, preco: corte.preco, nome: nome, zap: zap });
+    salvar();
+    renderHorarios();
+
+    var txt = 'Olá *Aisamaque Filho Barber Shop*! Gostaria de confirmar meu agendamento:\n\n' +
+      '*Cliente:* ' + nome + '\n' +
+      '*Serviço:* ' + corte.nome + ' (' + corte.preco + ')\n' +
+      '*Data:* ' + dataBR(dt) + '\n' +
+      '*Horário:* ' + horaSel +
+      (zap ? '\n*WhatsApp:* ' + zap : '');
+
+    window.open('https://wa.me' + encodeURIComponent(txt), '_blank');
+  }
+
+  function abrirAdmin() {
+    var s = prompt('Senha do Barbeiro (padrão: 1234):');
+    if (s === '1234') {
+      document.getElementById('painelAdmin').style.display = 'block';
+      document.getElementById('chkDom').checked = cfg.diasOff.indexOf(0) !== -1;
+      document.getElementById('chkSeg').checked = cfg.diasOff.indexOf(1) !== -1;
+      document.getElementById('hIni').value = cfg.ini;
+      document.getElementById('hFim').value = cfg.fim;
+      document.getElementById('hAlmIni').value = cfg.almIni;
+      document.getElementById('hAlmFim').value = cfg.almFim;
+      document.getElementById('hPasso').value = String(cfg.passo);
+      renderFolgasAdmin();
+      renderCortesAdmin();
+      renderAgendaAdmin();
+    } else if (s !== null) {
+      alert('Senha incorreta.');
+    }
+  }
+
+  function mudarAba(id, btn) {
+    ['folgas', 'horarios', 'cortes', 'agenda'].forEach(function(k) {
+      document.getElementById('tab-' + k).style.display = (k === id) ? 'block' : 'none';
+    });
+document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); }); 
+btn.classList.add('active'); 
+}
+function saveDias() { 
+var arr = []; 
+if (document.getElementById('chkDom').checked) arr.push(0); 
+if (document.getElementById('chkSeg').checked) arr.push(1); 
+cfg.diasOff = arr;
+salvar(); 
+renderBanner(); 
+renderHorários(); 
+}
+function addFolga() { 
+var dt = document.getElementById('inputFolga').value; 
+if (!dt) return; 
+if (cfg.datasOff.indexOf(dt) === -1) { 
+cfg.datasOff.push(dt); 
+salvar(); 
+renderFolgasAdmin(); 
+renderBanner(); 
+renderHorarios(); 
+} 
+}
+function remFolga(dt) { 
+cfg.datasOff = cfg.datasOff.filter(function(d) { return d !== dt; }); 
+salvar(); 
+renderFolgasAdmin(); 
+renderBanner(); 
+renderHorarios(); 
+}
+function renderFolgasAdmin() { var box = document.getElementById('listaFolgas'); if (!cfg.datasOff.length) { box.innerHTML = 'Nenhuma data bloqueada.'; return; } box.innerHTML =
+
+
+
+
+
+cfg.datasOff.map(function(d) { 
+return '' + dataBR(d) + ' x'; 
+}).join(''); 
+}
+function saveHorarios() { 
+cfg.ini = document.getElementById('hIni').value || '08:00'; 
+cfg.fim = document.getElementById('hFim').valor || '19:00'; 
+cfg.almIni = document.getElementById('hAlmIni').valor || '12:00'; 
+cfg.almFim = document.getElementById('hAlmFim').valor || '13:30'; 
+cfg.passo = Number(document.getElementById('hPasso').value) || 40; 
+salvar(); 
+renderBanner(); 
+renderHorários(); 
+alert('Horários salvos!'); 
+}
+função addCorte() { 
+var n = document.getElementById('cNome').value.trim(); 
+var p = document.getElementById('cPreco').value.trim() || 'A definir'; 
+var d = document.getElementById('cDesc').value.trim(); 
+if (!n) return alert('Informe o nome do corte.'); 
+cfg.cortes.push({ nome: n, preço: p, desc: d }); 
+document.getElementById('cNome').value = ''; 
+document.getElementById('cPreco').value = ''; 
+document.getElementById('cDesc').value = ''; 
+salvar(); 
+renderServiços(); 
+renderCortesAdmin(); 
+}
+function remCorte(i) { 
+cfg.cortes.splice(i, 1); 
+if (srvIdx >= cfg.cortes.length) srvIdx = 0; 
+salvar(); 
+renderServicos(); 
+renderCortesAdmin(); 
+}
+function renderCortesAdmin() { 
+var box = document.getElementById('listaCortesAdmin'); 
+box.innerHTML =cfg.cortes.map(function(c, i) { 
+return '' + 
+' ' + c.nome + '
+ ' + c.preco + '' + 
+'Excluir' + 
+''; 
+}).join(''); 
+}
+function renderAgendaAdmin() { 
+var box = document.getElementById('listaAgenda'); 
+if (!agenda.length) { 
+box.innerHTML = 'Nenhum agendamento registrado ainda.'; 
+retornar; 
+} 
+box.innerHTML =agenda.mapa(function(a) { 
+return '' + 
+' ' + dataBR(a.dados) + 'às' + a.hora + ' — ' + a.nome + ' ' 
++ 
+'' + a.corte + '' + (a.zap ? ' • ' + a.zap : '') + 
+''; 
+}).juntar(''); 
+}
+var inp = document.getElementById('dataSel'); 
+inp.valor = hoje(); 
+inp.min = hoje(); 
+renderBanner(); 
+renderServiços(); 
+renderHorários();
