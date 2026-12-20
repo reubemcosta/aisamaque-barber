@@ -363,7 +363,7 @@ if modo_admin:
                         item["status"] = "Cancelado"
                         atualizar_linha_agendamento(item)
                         st.rerun()
-                                with tab_lembretes:
+with tab_lembretes:
             st.markdown("#### Enviar Lembrete para Clientes (Evitar Faltas)")
             st.caption("Clique no botão verde ao lado do cliente para abrir o WhatsApp com a mensagem de lembrete pronta.")
 
