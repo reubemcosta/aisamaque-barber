@@ -569,7 +569,7 @@ else:
             nome_cliente = st.text_input("Seu Nome Completo:", placeholder="Ex: João Silva")
             tel_cliente = st.text_input("Seu WhatsApp (com DDD):", placeholder="Ex: 84 99999-9999")
 
-            if st.button("Confirmar Agendamento"):
+            if st.button("1º Passo: Reservar Horário no Site"):
                 if not servicos_escolhidos:
                     st.warning("Selecione pelo menos um serviço acima.")
                 elif not nome_cliente.strip():
@@ -594,7 +594,7 @@ else:
                             "status": "Agendado"
                         })
                         msg = (
-                            f"Olá *Aisamaque Filho Barber Shop*! Acabei de agendar pelo site:\n\n"
+                            f"Olá *Aisamaque Filho Barber Shop*! Acabei de reservar meu horário no site:\n\n"
                             f"*Cliente:* {nome_cliente.strip()}\n"
                             f"*Serviços:* {resumo_servicos}\n"
                             f"*Valor Total:* {formatar_reais(total_cliente)}\n"
@@ -603,10 +603,18 @@ else:
                             f"*WhatsApp:* {tel_cliente.strip()}"
                         )
                         link_zap = montar_link_zap(num_barbeiro, msg)
-                        st.success(f"Horário {horario_escolhido} confirmado no sistema! Abrindo WhatsApp...")
-                        components.html(
-                            f'<meta http-equiv="refresh" content="0; url={link_zap}">'
-                            f'<script>window.top.location.href = "{link_zap}";</script>',
-                            height=0
+
+                        st.markdown(
+                            f"""
+                            <div style="background:#ecfdf5; border:2px solid #16a34a; border-radius:12px; padding:16px; margin-top:12px; margin-bottom:12px;">
+                                <div style="color:#15803d; font-weight:800; font-size:1.05rem; margin-bottom:6px;">
+                                    ✅ Passo 1 Concluído: Horário {horario_escolhido} reservado!
+                                </div>
+                                <div style="color:#111827; font-size:0.92rem; line-height:1.4;">
+                                    <strong>👉 Passo 2 (Obrigatório):</strong> Toque no botão verde abaixo para abrir o WhatsApp e enviar o comprovante para o barbeiro.
+                                </div>
+                            </div>
+                            """,
+                            unsafe_allow_html=True
                         )
-                        st.link_button("Abrir WhatsApp Agora (caso o celular peça permissão)", link_zap, use_container_width=True)
+                        st.link_button("📲 Passo 2: Enviar Agendamento no WhatsApp", link_zap, type="primary", use_container_width=True)
