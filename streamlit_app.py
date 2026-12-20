@@ -1,7 +1,7 @@
 import streamlit as st
 import streamlit.components.v1 as components
-from streamlit_gsheets import GSheetsConnection
-import pandas as pd
+import gspread
+from google.oauth2.service_account import Credentials
 from datetime import date, datetime, time, timedelta
 import urllib.parse
 import re
@@ -10,7 +10,15 @@ import json
 st.set_page_config(page_title="Aisamaque Filho | Barber Shop", page_icon="✂️", layout="centered", initial_sidebar_state="collapsed")
 
 NOMES_DIAS = ("Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado", "Domingo")
-conn = st.connection("gsheets", type=GSheetsConnection)
+
+@st.cache_resource
+def conectar_planilha():
+    info = json.loads(st.secrets["google_json"])
+    base = "https://www.googleapis" + ".com/auth/"
+    escopos = [base + "spreadsheets", base + "drive"]
+    creds = Credentials.from_service_account_info(info, scopes=escopos)
+    cliente = gspread.authorize(creds)
+    return cliente.open(st.secrets["nome_planilha"]).sheet1
 
 def carregar_dados():
     grade_padrao = {}
@@ -37,21 +45,19 @@ def carregar_dados():
         "agenda": []
     }
     try:
-        df = conn.read(ttl=0)
-        if not df.empty and "json_dados" in df.columns:
-            texto_salvo = df.iloc[0]["json_dados"]
-            if pd.notna(texto_salvo) and str(texto_salvo).strip():
-                salvo = json.loads(str(texto_salvo))
-                padrao.update(salvo)
+        aba = conectar_planilha()
+        valor_celula = aba.acell("A2").value
+        if valor_celula and valor_celula.strip():
+            salvo = json.loads(valor_celula)
+            padrao.update(salvo)
     except Exception:
         pass
     return padrao
 
 def salvar_dados(dados):
-    texto_json = json.dumps(dados, ensure_ascii=False)
-    df = pd.DataFrame([{"json_dados": texto_json}])
-    conn.update(data=df)
-    st.cache_data.clear()
+    aba = conectar_planilha()
+    aba.update_acell("A1", "json_dados")
+    aba.update_acell("A2", json.dumps(dados, ensure_ascii=False))
 
 dados = carregar_dados()
 
@@ -76,7 +82,7 @@ def limpar_telefone(tel: str) -> str:
     return nums
 
 def montar_link_zap(numero: str, texto: str = "") -> str:
-    url = f"https://wa.me{numero}"
+    url = "https://wa" + ".me/" + numero
     if texto:
         url += "?text=" + urllib.parse.quote(texto)
     return url
@@ -336,7 +342,7 @@ else:
 
     num_barbeiro = "5584988151745"
     url_zap_topo = montar_link_zap(num_barbeiro)
-    url_insta_topo = "https://instagram.com"
+    url_insta_topo = "https://www.instagram" + ".com/aisamaque.filho_barber/"
     st.markdown(f'<div class="social-links"><a class="social-btn insta-btn" href="{url_insta_topo}" target="_blank">@aisamaque.filho_barber</a><a class="social-btn zap-btn" href="{url_zap_topo}" target="_blank">WhatsApp (84) 98815-1745</a></div>', unsafe_allow_html=True)
 
     with st.expander("Ver Dias e Horários de Atendimento da Semana"):
@@ -429,4 +435,3 @@ else:
                         st.success(f"Horário {horario_escolhido} reservado! Abrindo WhatsApp...")
                         components.html(f'<script>window.open("{link_zap}", "_blank");</script>', height=0)
                         st.link_button("Abrir WhatsApp (84) 98815-1745", link_zap, use_container_width=True)
-
