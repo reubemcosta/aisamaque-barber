@@ -363,7 +363,7 @@ if modo_admin:
                         item["status"] = "Cancelado"
                         atualizar_linha_agendamento(item)
                         st.rerun()
-with tab_lembretes:
+        with tab_lembretes:
             st.markdown("#### Enviar Lembrete para Clientes (Evitar Faltas)")
             st.caption("Clique no botão verde ao lado do cliente para abrir o WhatsApp com a mensagem de lembrete pronta.")
 
@@ -425,7 +425,7 @@ with tab_lembretes:
                         c2.link_button("📲 Enviar Lembrete", montar_link_zap(tel_ok, txt_ft), use_container_width=True)
                     else:
                         c2.button("Sem Telefone", disabled=True, key=f"lft_{it['id']}")
-    with tab_fin:
+        with tab_fin:
             inicio_semana = hoje - timedelta(days=hoje.weekday())
             ganho_dia = sum(float(i.get("valor_num", 0.0)) for i in agenda if i.get("status") != "Cancelado" and i["data"] == hoje.isoformat())
             ganho_semana = sum(float(i.get("valor_num", 0.0)) for i in agenda if i.get("status") != "Cancelado" and inicio_semana.isoformat() <= i["data"] <= hoje.isoformat())
@@ -482,6 +482,7 @@ with tab_lembretes:
                     "status": "Pago"
                 })
                 st.rerun()
+
         with tab_precos:
             st.markdown("#### Tabela de Serviços e Valores (Aparece para o Cliente)")
             for idx, srv in enumerate(cfg["servicos"]):
@@ -580,6 +581,7 @@ else:
     st.subheader("2. Escolha o Dia e Horário")
     data_escolhida = st.date_input("Data do atendimento:", value=hoje, min_value=hoje, format="DD/MM/YYYY")
     cfg_data = config_do_dia(data_escolhida)
+
     if not cfg_data.get("ativo", False):
         st.error("Barbearia fechada nesta data! Não há atendimento neste dia. Escolha outra data acima.")
     else:
