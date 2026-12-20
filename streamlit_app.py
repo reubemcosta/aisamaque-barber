@@ -269,7 +269,7 @@ if modo_admin:
                 })
                 salvar_dados(dados)
                 st.rerun()
-                        with tab_precos:
+        with tab_precos:
             st.markdown("#### Tabela de Serviços e Valores (Aparece para o Cliente)")
             for idx, srv in enumerate(dados["servicos"]):
                 cs1, cs2, cs3 = st.columns([3, 2, 1])
