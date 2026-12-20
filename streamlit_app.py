@@ -425,7 +425,7 @@ with tab_lembretes:
                         c2.link_button("📲 Enviar Lembrete", montar_link_zap(tel_ok, txt_ft), use_container_width=True)
                     else:
                         c2.button("Sem Telefone", disabled=True, key=f"lft_{it['id']}")
-        with tab_fin:
+    with tab_fin:
             inicio_semana = hoje - timedelta(days=hoje.weekday())
             ganho_dia = sum(float(i.get("valor_num", 0.0)) for i in agenda if i.get("status") != "Cancelado" and i["data"] == hoje.isoformat())
             ganho_semana = sum(float(i.get("valor_num", 0.0)) for i in agenda if i.get("status") != "Cancelado" and inicio_semana.isoformat() <= i["data"] <= hoje.isoformat())
